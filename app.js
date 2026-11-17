@@ -3,6 +3,9 @@
 
   const STORAGE_KEY = "soma_sessions";
   const SKIP_INTRO_KEY = "soma_skip_intro";
+  const DRAFT_DURATION_KEY = "soma_draft_duration";
+  const DRAFT_ALLOWED = [300, 600, 900];
+  let draftDurationSec = 300;
 
   const PRACTICE_HOWTO = {
     reset30: [
@@ -16,8 +19,8 @@
       "Сигнал 90 секунд (двойной тон): практика окончена, возвращайся к экрану."
     ],
     draft15: [
-      "Что делать: впиши минимальный шаг, который реально набросать за 15 минут без перфекционизма. При желании включи \"Фоновый шум\" (мягкий коричневый шум для отсечения офисных звуков).",
-      "Сигналы: таймер идет без отвлекающих звуков. В конце на 15:00 прозвучит мягкий сигнал \"Стоп\" — сохрани черновик как есть.",
+      "Что делать: выбери длительность (начни с 5 минут) и впиши минимальный шаг, который реально набросать без перфекционизма. При желании включи \"Фоновый шум\".",
+      "Сигналы: таймер идет без отвлекающих звуков. В конце выбранного времени прозвучит двойной мягкий сигнал — сохрани черновик как есть.",
       "iphone"
     ]
   };
@@ -55,7 +58,7 @@
     draft15: {
       id: "draft15",
       title: "Вход в вайб",
-      subtitle: "15 минут. Спокойный рабочий черновик без перфекционизма.",
+      subtitle: "5–15 минут. Спокойный рабочий черновик без перфекционизма.",
       durationSec: 900,
       phases: []
     }
@@ -110,6 +113,7 @@
     preSub: document.getElementById("pre-sub"),
     draftTaskBlock: document.getElementById("draft-task-block"),
     microTask: document.getElementById("micro-task"),
+    durationBtns: document.querySelectorAll("#duration-row .duration-btn"),
     stressBeforeBtns: document.querySelectorAll("#stress-before-row .stress-btn"),
     startWithoutRating: document.getElementById("start-without-rating"),
     runTitle: document.getElementById("run-title"),
@@ -295,6 +299,9 @@
         { atSec: 29.2, kind: "final", vibrate: "final" }
       ];
     }
+    if (practiceId === "draft15") {
+      return [{ atSec: draftDurationSec, kind: "final", vibrate: "final" }];
+    }
     return [];
   }
 
@@ -391,8 +398,25 @@
     }
   }
 
+  function storageGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function storageSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function saveSessions(sessions) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+    return storageSet(STORAGE_KEY, JSON.stringify(sessions));
   }
 
   function startOfWeek(d) {
@@ -445,7 +469,8 @@
       if (s.note) notePart = ` · «${s.note}»`;
       let draftPart = "";
       if (s.practice === "draft15" && s.microTask) {
-        draftPart = ` · черновик: «${s.microTask}»`;
+        const mins = s.durationSec ? Math.round(s.durationSec / 60) + " мин · " : "";
+        draftPart = ` · черновик ${mins}«${s.microTask}»`;
       }
       li.textContent = `${timeStr} · ${name}${stressPart}${notePart}${draftPart}`;
       el.sessionList.appendChild(li);
@@ -453,7 +478,7 @@
   }
 
   function setSkipIntroCheckbox() {
-    el.skipIntro.checked = localStorage.getItem(SKIP_INTRO_KEY) !== "false";
+    el.skipIntro.checked = storageGet(SKIP_INTRO_KEY) !== "false";
   }
 
   function setNavVisible(visible) {
@@ -486,7 +511,7 @@
   }
 
   function goToExercisesFromIntro() {
-    localStorage.setItem(SKIP_INTRO_KEY, el.skipIntro.checked ? "true" : "false");
+    storageSet(SKIP_INTRO_KEY, el.skipIntro.checked ? "true" : "false");
     switchTab("now");
   }
 
@@ -557,6 +582,11 @@
     fillPracticeHowto(practiceId);
     el.microTask.value = "";
     el.draftTaskBlock.hidden = practiceId !== "draft15";
+    el.durationBtns.forEach((b) => {
+      const sel = Number(b.dataset.sec) === draftDurationSec;
+      b.classList.toggle("selected", sel);
+      b.setAttribute("aria-pressed", sel ? "true" : "false");
+    });
     el.stressBeforeBtns.forEach((b) => {
       b.classList.remove("selected");
       b.disabled = practiceId === "draft15";
@@ -602,10 +632,15 @@
     if (anim) el.breathCircle.classList.add(anim);
   }
 
+  function practiceDurationSec() {
+    return currentPracticeId === "draft15" ? draftDurationSec : PRACTICES[currentPracticeId].durationSec;
+  }
+
   function handlePhaseEvents(practice, t) {
     if (practice.id === "draft15") {
-      const remaining = practice.durationSec - t;
-      if (remaining <= 450 && !playedSounds.has("midline")) {
+      const duration = practice.id === "draft15" ? draftDurationSec : practice.durationSec;
+      const remaining = duration - t;
+      if (remaining <= duration / 2 && !playedSounds.has("midline")) {
         playedSounds.add("midline");
         el.draftMidline.hidden = false;
       }
@@ -714,15 +749,11 @@
     if (!p || isPaused) return;
 
     const t = elapsedSec();
-    const remaining = p.durationSec - t;
+    const remaining = practiceDurationSec() - t;
 
     handlePhaseEvents(p, t);
 
-    if (currentPracticeId === "draft15") {
-      el.timerDisplay.textContent = formatTimer(Math.max(0, Math.ceil(remaining)));
-    } else {
-      el.timerDisplay.textContent = formatTimer(Math.max(0, Math.ceil(remaining)));
-    }
+    el.timerDisplay.textContent = formatTimer(Math.max(0, Math.ceil(remaining)));
 
     if (remaining <= 0) {
       completedNaturally = true;
@@ -777,11 +808,15 @@
       stressAfter: stressAfter,
       note: el.sessionNote.value.trim(),
       microTask: currentPracticeId === "draft15" ? microTaskText : "",
+      durationSec: practiceDurationSec(),
       completed: true
     };
     const sessions = getSessions();
     sessions.push(session);
-    saveSessions(sessions);
+    const ok = saveSessions(sessions);
+    if (!ok) {
+      alert("Практика завершена, но запись не сохранена: хранилище браузера недоступно или переполнено.");
+    }
     closeOverlayCleanup();
     switchTab("now");
   }
@@ -807,6 +842,18 @@
   });
 
   el.microTask.addEventListener("input", updateDraftPreButtons);
+
+  el.durationBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      draftDurationSec = Number(btn.dataset.sec);
+      storageSet(DRAFT_DURATION_KEY, String(draftDurationSec));
+      el.durationBtns.forEach((b) => {
+        const sel = b === btn;
+        b.classList.toggle("selected", sel);
+        b.setAttribute("aria-pressed", sel ? "true" : "false");
+      });
+    });
+  });
 
   el.stressAfterBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -873,18 +920,19 @@
     const reload = () => {
       setTimeout(() => window.location.reload(), 600);
     };
-    const clearCaches =
-      "caches" in window
-        ? caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
-        : Promise.resolve();
-    const updateWorker = ("serviceWorker" in navigator)
-      ? navigator.serviceWorker.getRegistrations().then((regs) =>
+    const clearCaches = "caches" in window
+      ? caches.keys().then((keys) =>
           Promise.all(
-            regs.map((reg) =>
-              Promise.resolve(reg.update ? reg.update() : null).then(() => reg.unregister())
-            )
+            keys.filter((k) => k.startsWith("somaenergy-")).map((k) => caches.delete(k))
           )
         )
+      : Promise.resolve();
+    const updateWorker = "serviceWorker" in navigator
+      ? navigator.serviceWorker.getRegistration().then((reg) => {
+          if (!reg) return null;
+          return Promise.resolve(reg.update ? reg.update() : null)
+            .then(() => reg.unregister());
+        })
       : Promise.resolve();
     Promise.all([clearCaches, updateWorker]).finally(reload);
   }
@@ -904,7 +952,9 @@
   updateDatetime();
   setInterval(updateDatetime, 30000);
   renderDynamics();
-  if (localStorage.getItem(SKIP_INTRO_KEY) === "true") {
+  const savedDur = Number(storageGet(DRAFT_DURATION_KEY));
+  if (DRAFT_ALLOWED.includes(savedDur)) draftDurationSec = savedDur;
+  if (storageGet(SKIP_INTRO_KEY) === "true") {
     switchTab("now");
   } else {
     showIntro();

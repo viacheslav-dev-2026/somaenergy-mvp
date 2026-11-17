@@ -37,7 +37,7 @@
         <ul class="intro-practices">
           <li><strong>Перегруз / зажим (30 сек)</strong> — включает парасимпатическую нервную систему через двойной физиологический вздох и снятие зажимов. Когда делать: сразу после сложного звонка, конфликта или чтения жесткого письма (4–6 раз в день).</li>
           <li><strong>Беспокойство / спешка (90 сек)</strong> — снимает спазм глазодвигательных мышц и переключает мозг из туннельной суеты в широкое присутствие. Когда делать: каждые 1.5–2 часа работы за монитором.</li>
-          <li><strong>Ступор / не могу начать (15 мин)</strong> — снижает страх перед сложной задачей за счет легализации неидеального черновика. Когда делать: 1–2 раза в день при прокрастинации.</li>
+          <li><strong>Ступор / не могу начать (5–15 мин)</strong> — снижает страх перед сложной задачей за счет легализации неидеального черновика. Когда делать: 1–2 раза в день при прокрастинации.</li>
         </ul>
       </section>
 
@@ -81,7 +81,7 @@
             <span class="card-title">Ступор / не могу начать</span>
             <span class="card-sub">Задача есть, но я застреваю</span>
           </span>
-          <span class="badge">15 мин.</span>
+          <span class="badge">5–15 мин.</span>
         </button>
       </div>
       <footer class="main-footer">
@@ -118,6 +118,13 @@
         <div id="draft-task-block" class="draft-task-block" hidden>
           <label for="micro-task">Что набросаю за 15 минут?</label>
           <input type="text" id="micro-task" maxlength="200" placeholder="например: 3 тезиса для письма руководителю" autocomplete="off">
+          <p class="stress-label">Длительность:</p>
+          <div class="duration-row" id="duration-row" role="group" aria-label="Длительность черновика">
+            <button type="button" class="duration-btn" data-sec="300" aria-pressed="true">5 мин</button>
+            <button type="button" class="duration-btn" data-sec="600" aria-pressed="false">10 мин</button>
+            <button type="button" class="duration-btn" data-sec="900" aria-pressed="false">15 мин</button>
+          </div>
+          <p class="duration-hint">Начни с 5 минут — остановиться можно в любой момент.</p>
         </div>
 
         <details class="practice-howto" id="practice-howto">
@@ -212,7 +219,7 @@
             <p class="tester-contact">Связь с разработчиком (Telegram): <a href="https://t.me/ViacheslavTa" target="_blank" rel="noopener noreferrer" style="color: var(--accent); font-weight: 600; text-decoration: underline;">@ViacheslavTa</a></p>
           </div>
           <div class="version-update-row">
-            <p class="version">Версия: v1.5-mvp.</p>
+            <p class="version">Версия: v1.6-mvp.</p>
             <button type="button" id="btn-check-update" class="btn-secondary btn-check-update">🔄 Проверить обновления</button>
             <span id="update-status" class="update-status" aria-live="polite"></span>
           </div>

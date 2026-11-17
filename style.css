@@ -1004,3 +1004,10 @@ label[for="session-note"] {
   content: counter(research) ". ";
   color: var(--accent);
 }
+
+.duration-row { display: flex; gap: 8px; margin: 0 0 8px; }
+.duration-btn { flex: 1; padding: 10px 0; border-radius: var(--radius);
+  border: 1px solid rgba(141,153,174,0.35); background: var(--surface);
+  color: var(--muted); font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+.duration-btn.selected { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.duration-hint { margin: 0 0 20px; font-size: 0.8rem; color: var(--muted); }
