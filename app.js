@@ -73,6 +73,7 @@
   let audioCtx = null;
   let brownNoiseNode = null;
   let brownGain = null;
+  let brownBuffer = null;
 
   let currentPracticeId = null;
   let stressBefore = null;
@@ -345,31 +346,83 @@
     });
   }
 
-  function ensureBrownNoise() {
-    if (!audioCtx || brownNoiseNode) return;
+  function getBrownBuffer() {
+    if (brownBuffer) return brownBuffer;
     const bufferSize = 2 * audioCtx.sampleRate;
     const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
     const data = buffer.getChannelData(0);
     let last = 0;
+    let peak = 0.0001;
     for (let i = 0; i < bufferSize; i++) {
       const white = Math.random() * 2 - 1;
-      last = (last + 0.02 * white) / 1.02;
-      data[i] = last * 3.5;
+      last = last * 0.98 + white * 0.02;
+      data[i] = last;
+      const abs = last < 0 ? -last : last;
+      if (abs > peak) peak = abs;
     }
-    brownNoiseNode = audioCtx.createBufferSource();
-    brownNoiseNode.buffer = buffer;
-    brownNoiseNode.loop = true;
-    brownGain = audioCtx.createGain();
-    brownGain.gain.value = 0;
-    brownNoiseNode.connect(brownGain);
-    brownGain.connect(audioCtx.destination);
-    brownNoiseNode.start();
+    const scale = 0.85 / peak;
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] *= scale;
+    }
+    brownBuffer = buffer;
+    return brownBuffer;
+  }
+
+  function stopBrownSource() {
+    if (brownNoiseNode) {
+      try {
+        brownNoiseNode.onended = null;
+        brownNoiseNode.stop();
+      } catch {
+        /* already stopped */
+      }
+      try {
+        brownNoiseNode.disconnect();
+      } catch {
+        /* already disconnected */
+      }
+      brownNoiseNode = null;
+    }
   }
 
   function setBrownNoise(on) {
-    ensureBrownNoise();
-    if (brownGain) {
-      brownGain.gain.setTargetAtTime(on ? 0.035 : 0, audioCtx.currentTime, 0.15);
+    try {
+      initAudio();
+      ensureAudioRunning();
+      if (!audioCtx) return;
+
+      if (!on) {
+        if (brownGain) {
+          const tOff = audioCtx.currentTime;
+          brownGain.gain.cancelScheduledValues(tOff);
+          brownGain.gain.setValueAtTime(0, tOff);
+        }
+        stopBrownSource();
+        return;
+      }
+
+      if (!brownGain) {
+        brownGain = audioCtx.createGain();
+        brownGain.gain.value = 0;
+        brownGain.connect(audioCtx.destination);
+      }
+      if (!brownNoiseNode) {
+        const src = audioCtx.createBufferSource();
+        src.buffer = getBrownBuffer();
+        src.loop = true;
+        src.connect(brownGain);
+        src.onended = function () {
+          if (brownNoiseNode === src) brownNoiseNode = null;
+        };
+        src.start();
+        brownNoiseNode = src;
+      }
+      const t = audioCtx.currentTime;
+      brownGain.gain.cancelScheduledValues(t);
+      brownGain.gain.setValueAtTime(brownGain.gain.value || 0, t);
+      brownGain.gain.linearRampToValueAtTime(0.22, t + 0.15);
+    } catch {
+      stopBrownSource();
     }
   }
 
