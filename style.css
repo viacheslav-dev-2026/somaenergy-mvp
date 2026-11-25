@@ -983,6 +983,11 @@ label[for="session-note"] {
   margin-top: 0;
 }
 
+.research-intro {
+  margin-bottom: 16px !important;
+  line-height: 1.55;
+}
+
 .research-list {
   list-style: none;
   margin: 0;
@@ -992,17 +997,42 @@ label[for="session-note"] {
 
 .research-list li {
   counter-increment: research;
-  margin-bottom: 18px;
-  padding-left: 0;
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid rgba(197, 209, 224, 0.22);
+  border-radius: var(--radius);
 }
 
 .research-list li h3 {
   margin-top: 0;
+  margin-bottom: 10px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.95rem;
+  color: var(--text);
 }
 
 .research-list li h3::before {
   content: counter(research) ". ";
   color: var(--accent);
+}
+
+.research-list li p {
+  margin: 0 0 8px;
+}
+
+.research-list li p:last-child {
+  margin-bottom: 0;
+}
+
+.research-list li strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.research-list li em {
+  font-style: italic;
 }
 
 .duration-row { display: flex; gap: 8px; margin: 0 0 8px; }

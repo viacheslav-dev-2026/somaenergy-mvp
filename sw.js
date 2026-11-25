@@ -1,4 +1,4 @@
-const CACHE_NAME = "somaenergy-v1.6.1";
+const CACHE_NAME = "somaenergy-mvp-v1.7";
 const ASSETS = [
   "./",
   "./index.html",
