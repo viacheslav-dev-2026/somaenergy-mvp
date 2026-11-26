@@ -1041,3 +1041,56 @@ label[for="session-note"] {
   color: var(--muted); font-size: 0.95rem; font-weight: 600; cursor: pointer; }
 .duration-btn.selected { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .duration-hint { margin: 0 0 20px; font-size: 0.8rem; color: var(--muted); }
+
+.safety-block {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+}
+
+.safety-block h3 {
+  margin-top: 0;
+  margin-bottom: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.95rem;
+}
+
+.safety-block ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.safety-block li {
+  margin-bottom: 8px;
+}
+
+.safety-block li:last-child {
+  margin-bottom: 0;
+}
+
+.safety-block p {
+  color: var(--text);
+}
+
+.safety-red {
+  background: rgba(176, 64, 64, 0.18);
+  border: 1px solid rgba(214, 110, 102, 0.42);
+}
+
+.safety-red h3 {
+  color: #E8A8A4;
+}
+
+.safety-limits {
+  background: rgba(232, 163, 61, 0.12);
+  border: 1px solid rgba(232, 163, 61, 0.4);
+  margin-bottom: 8px;
+}
+
+.safety-limits h3 {
+  color: var(--accent);
+}
