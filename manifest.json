@@ -1,6 +1,6 @@
 {
-  "name": "SomaEnergy",
-  "short_name": "SomaEnergy",
+  "name": "SomaReset",
+  "short_name": "SomaReset",
   "description": "Инструмент самостоятельной соматической регуляции",
   "start_url": "./index.html",
   "display": "standalone",

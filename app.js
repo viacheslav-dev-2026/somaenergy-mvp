@@ -13,7 +13,7 @@
       "Сигналы: высокий тон — начало вдоха; низкий тон — начало длинного выдоха; вибрация в паузе — сигнал разомкнуть челюсть и расслабить кисти рук; двойной тон в конце — завершение (2 полных цикла)."
     ],
     pause90: [
-      "Что делать: сразу после нажатия на кнопку оценки отведи взгляд от экрана в окно (вдаль) или прикрой глаза. Не нужно смотреть на экран во время таймера. Можно закрыть глаза или смотреть вдаль — ориентируйся на звуки.",
+      "Что делать: сразу после старта отведи взгляд от экрана в окно (вдаль) или прикрой глаза. Не нужно смотреть на экран во время таймера. Можно закрыть глаза или смотреть вдаль — ориентируйся на звуки.",
       "Звучат только три сигнала: старт (мягкий тон), колокольчик на 45 секундах и двойной тон в конце на 90 секундах. Промежуточных звуков нет.",
       "Сигнал 45 секунд (звук мягкого колокольчика): услышав колокольчик в середине практики, не фокусируй взгляд на экране. Сделай спокойный выдох и безоценочно проверь тело на зажимы (челюсть, плечи, кисти, поясница, стопы). Если ничего не заметил — ничего не выдумывай и спокойно дыши дальше.",
       "Сигнал 90 секунд (двойной тон): практика окончена, возвращайся к экрану."
@@ -28,7 +28,7 @@
   const PRACTICES = {
     reset30: {
       id: "reset30",
-      title: "Быстрый Reset",
+      title: "Сброс зажима",
       subtitle: "30 секунд. Дыхание, снятие мышечного панциря и опора.",
       durationSec: 30,
       phases: [
@@ -43,7 +43,7 @@
     },
     pause90: {
       id: "pause90",
-      title: "Пауза и расфокус",
+      title: "Разгрузка фокуса",
       subtitle: "90 секунд. Панорамный взгляд в пространство и присутствие.",
       durationSec: 90,
       phases: [
@@ -57,7 +57,7 @@
     },
     draft15: {
       id: "draft15",
-      title: "Вход в вайб",
+      title: "Сдвинуть с мёртвой точки",
       subtitle: "5–15 минут. Спокойный рабочий черновик без перфекционизма.",
       durationSec: 900,
       phases: []
@@ -65,9 +65,9 @@
   };
 
   const PRACTICE_LABELS = {
-    reset30: "Быстрый Reset",
-    pause90: "Пауза и расфокус",
-    draft15: "Вход в вайб"
+    reset30: "Сброс зажима",
+    pause90: "Разгрузка фокуса",
+    draft15: "Сдвинуть с мёртвой точки"
   };
 
   let audioCtx = null;
@@ -162,11 +162,11 @@
     }
   }
 
-  function ensureAudioRunning() {
+  async function ensureAudioRunning() {
     try {
-      if (audioCtx && audioCtx.state === "suspended") {
-        const resumed = audioCtx.resume();
-        if (resumed && typeof resumed.catch === "function") resumed.catch(() => {});
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") {
+        await audioCtx.resume();
       }
     } catch {
       /* keep timer running even if audio is unavailable */
@@ -187,10 +187,10 @@
     }
   }
 
-  function playTone(freq, duration, peakGain, delaySec) {
+  async function playTone(freq, duration, peakGain, delaySec) {
     try {
       if (!audioCtx) return;
-      ensureAudioRunning();
+      await ensureAudioRunning();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "sine";
@@ -208,10 +208,10 @@
     }
   }
 
-  function playDoubleTone() {
+  async function playDoubleTone() {
     try {
       if (!audioCtx) return;
-      ensureAudioRunning();
+      await ensureAudioRunning();
       playTone(440, 0.16, 0.14, 0);
       playTone(587.33, 0.28, 0.14, 0.16 + 0.18);
     } catch {
@@ -219,10 +219,10 @@
     }
   }
 
-  function playBell() {
+  async function playBell() {
     try {
       if (!audioCtx) return;
-      ensureAudioRunning();
+      await ensureAudioRunning();
       const t = audioCtx.currentTime;
       const duration = 0.85;
       [
@@ -248,15 +248,15 @@
     }
   }
 
-  function playSoundKind(kind) {
+  async function playSoundKind(kind) {
     if (!kind || kind === "none") return;
     try {
-      ensureAudioRunning();
-      if (kind === "soft" || kind === "high") playTone(528, 0.35, 0.12);
-      else if (kind === "start") playTone(440, 0.3, 0.12);
-      else if (kind === "low") playTone(264, 0.45, 0.14);
-      else if (kind === "bell") playBell();
-      else if (kind === "final") playDoubleTone();
+      await ensureAudioRunning();
+      if (kind === "soft" || kind === "high") await playTone(528, 0.35, 0.12);
+      else if (kind === "start") await playTone(440, 0.3, 0.12);
+      else if (kind === "low") await playTone(264, 0.45, 0.14);
+      else if (kind === "bell") await playBell();
+      else if (kind === "final") await playDoubleTone();
     } catch {
       /* skip sound, do not break the timer */
     }
@@ -311,10 +311,10 @@
     cueTimers = [];
   }
 
-  function fireCue(cue) {
+  async function fireCue(cue) {
     if (!cue || cue._fired) return;
     cue._fired = true;
-    if (cue.kind) playSoundKind(cue.kind);
+    if (cue.kind) await playSoundKind(cue.kind);
     if (cue.vibrate === "short") vibrateShort();
     if (cue.vibrate === "final") vibrateFinal();
   }
@@ -385,10 +385,10 @@
     }
   }
 
-  function setBrownNoise(on) {
+  async function setBrownNoise(on) {
     try {
       initAudio();
-      ensureAudioRunning();
+      await ensureAudioRunning();
       if (!audioCtx) return;
 
       if (!on) {
@@ -646,11 +646,13 @@
     });
     el.startWithoutRating.disabled = practiceId === "draft15";
 
-    el.phasePre.hidden = false;
+    const startImmediately = practiceId !== "draft15";
+    el.phasePre.hidden = startImmediately;
     el.phaseRun.hidden = true;
     el.phaseComplete.hidden = true;
     el.overlay.hidden = false;
     document.body.style.overflow = "hidden";
+    if (startImmediately) startRun();
   }
 
   function closeOverlayCleanup() {
@@ -754,7 +756,7 @@
     el.stressAfterBtns.forEach((b) => b.classList.remove("selected"));
     el.sessionNote.value = "";
     stressAfter = null;
-    el.btnSaveSession.disabled = true;
+    el.btnSaveSession.disabled = false;
   }
 
   function stopTick() {
@@ -852,7 +854,7 @@
   }
 
   function saveSession() {
-    if (stressAfter === null || !currentPracticeId) return;
+    if (!currentPracticeId) return;
     const session = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
       ts: Date.now(),
@@ -875,7 +877,10 @@
   }
 
   document.querySelectorAll(".card").forEach((card) => {
-    card.addEventListener("click", () => openOverlay(card.dataset.practice));
+    card.addEventListener("click", () => {
+      unlockAudio();
+      openOverlay(card.dataset.practice);
+    });
   });
 
   document.querySelectorAll(".nav-item").forEach((btn) => {
@@ -958,10 +963,10 @@
   el.btnGuide.addEventListener("click", showIntro);
   el.btnIntroContinue.addEventListener("click", goToExercisesFromIntro);
 
-  document.addEventListener("visibilitychange", () => {
+  document.addEventListener("visibilitychange", async () => {
     if (document.visibilityState === "visible" && tickTimer && !el.phaseRun.hidden) {
       requestWakeLock();
-      ensureAudioRunning();
+      await ensureAudioRunning();
       if (!isPaused) scheduleCuesFromNow();
     }
   });
@@ -976,7 +981,7 @@
     const clearCaches = "caches" in window
       ? caches.keys().then((keys) =>
           Promise.all(
-            keys.filter((k) => k.startsWith("somaenergy-")).map((k) => caches.delete(k))
+            keys.filter((k) => k.startsWith("somaenergy-") || k.startsWith("somareset-")).map((k) => caches.delete(k))
           )
         )
       : Promise.resolve();
@@ -1007,11 +1012,7 @@
   renderDynamics();
   const savedDur = Number(storageGet(DRAFT_DURATION_KEY));
   if (DRAFT_ALLOWED.includes(savedDur)) draftDurationSec = savedDur;
-  if (storageGet(SKIP_INTRO_KEY) === "true") {
-    switchTab("now");
-  } else {
-    showIntro();
-  }
+  switchTab("now");
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {

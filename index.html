@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0B132B">
-  <meta name="description" content="SomaEnergy — инструмент самостоятельной соматической регуляции">
-  <title>SomaEnergy</title>
+  <meta name="description" content="SomaReset — инструмент самостоятельной соматической регуляции">
+  <title>SomaReset</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%230B132B' stroke='%23E8A33D' stroke-width='2.5'/><circle cx='16' cy='16' r='4' fill='%23E8A33D'/></svg>">
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./style.css">
@@ -13,7 +13,7 @@
 <body>
   <div id="app">
     <header class="header">
-      <span class="logo">SomaEnergy</span>
+      <span class="logo">SomaReset</span>
       <div class="header-actions">
         <button type="button" class="guide-btn" id="btn-guide" aria-label="Гид">📖 Гид</button>
         <button type="button" class="icon-btn" id="btn-about" aria-label="О приложении">ⓘ</button>
@@ -21,7 +21,7 @@
     </header>
 
     <main id="view-intro" class="view" hidden>
-      <h1 class="intro-title">SomaEnergy — короткие восстановительные микро-ретриты в течение рабочего дня</h1>
+      <h1 class="intro-title">SomaReset — короткие восстановительные микро-ретриты в течение рабочего дня</h1>
 
       <section class="intro-block">
         <h2>Назначение и безопасность</h2>
@@ -35,9 +35,9 @@
       <section class="intro-block">
         <h2>Как это действует и как часто применять</h2>
         <ul class="intro-practices">
-          <li><strong>Перегруз / зажим (30 сек)</strong> — включает парасимпатическую нервную систему через двойной физиологический вздох и снятие зажимов. Когда делать: сразу после сложного звонка, конфликта или чтения жесткого письма (4–6 раз в день).</li>
-          <li><strong>Беспокойство / спешка (90 сек)</strong> — снимает спазм глазодвигательных мышц и переключает мозг из туннельной суеты в широкое присутствие. Когда делать: каждые 1.5–2 часа работы за монитором.</li>
-          <li><strong>Ступор / не могу начать (5–15 мин)</strong> — снижает страх перед сложной задачей за счет легализации неидеального черновика. Когда делать: 1–2 раза в день при прокрастинации.</li>
+          <li><strong>Сброс зажима (30 сек)</strong> — включает парасимпатическую нервную систему через двойной физиологический вздох и снятие зажимов. Когда делать: сразу после сложного звонка, конфликта или чтения жесткого письма (4–6 раз в день).</li>
+          <li><strong>Разгрузка фокуса (90 сек)</strong> — снимает спазм глазодвигательных мышц и переключает мозг из туннельной суеты в широкое присутствие. Когда делать: каждые 1.5–2 часа работы за монитором.</li>
+          <li><strong>Сдвинуть с мёртвой точки (5–15 мин)</strong> — снижает страх перед сложной задачей за счет легализации неидеального черновика. Когда делать: 1–2 раза в день при прокрастинации.</li>
         </ul>
       </section>
 
@@ -47,7 +47,7 @@
       </section>
 
       <div class="intro-cta">
-        <label class="toggle intro-skip">
+        <label class="toggle intro-skip" hidden>
           <input type="checkbox" id="skip-intro" checked>
           <span>Сделать страницу с упражнениями первой по умолчанию (не показывать это описание при входе)</span>
         </label>
@@ -62,26 +62,26 @@
         <button type="button" class="card" data-practice="reset30">
           <span class="card-icon" aria-hidden="true">🌀</span>
           <span class="card-body">
-            <span class="card-title">Перегруз / зажим</span>
-            <span class="card-sub">Сжаты плечи, челюсть, спина, трудно дышать</span>
+            <span class="card-title">Сброс зажима</span>
+            <span class="card-sub">После напряжённого созвона или письма. Сжаты плечи, челюсть, сбилось дыхание.</span>
           </span>
-          <span class="badge">30 сек.</span>
+          <span class="badge">30 сек</span>
         </button>
         <button type="button" class="card" data-practice="pause90">
           <span class="card-icon" aria-hidden="true">🌫</span>
           <span class="card-body">
-            <span class="card-title">Беспокойство / спешка</span>
-            <span class="card-sub">Мысли скачут, устали глаза, не могу сосредоточиться</span>
+            <span class="card-title">Разгрузка фокуса</span>
+            <span class="card-sub">Спешка и каша в голове. Устали глаза от экрана, трудно переключиться.</span>
           </span>
-          <span class="badge">90 сек.</span>
+          <span class="badge">90 сек</span>
         </button>
         <button type="button" class="card" data-practice="draft15">
           <span class="card-icon" aria-hidden="true">🧊</span>
           <span class="card-body">
-            <span class="card-title">Ступор / не могу начать</span>
-            <span class="card-sub">Задача есть, но я застреваю</span>
+            <span class="card-title">Сдвинуть с мёртвой точки</span>
+            <span class="card-sub">Есть сложная задача, но возникает ступор. Выбери короткий слот для черновика.</span>
           </span>
-          <span class="badge">5–15 мин.</span>
+          <span class="badge">5–15 мин</span>
         </button>
       </div>
       <footer class="main-footer">
@@ -132,15 +132,15 @@
           <div class="practice-howto-body" id="practice-howto-body"></div>
         </details>
 
-        <p class="stress-label">Напряжение сейчас:</p>
-        <div class="stress-row" id="stress-before-row">
+        <p class="stress-label" hidden>Напряжение сейчас:</p>
+        <div class="stress-row" id="stress-before-row" hidden>
           <button type="button" class="stress-btn" data-stress="1">1</button>
           <button type="button" class="stress-btn" data-stress="2">2</button>
           <button type="button" class="stress-btn" data-stress="3">3</button>
           <button type="button" class="stress-btn" data-stress="4">4</button>
           <button type="button" class="stress-btn" data-stress="5">5</button>
         </div>
-        <button type="button" class="btn-secondary" id="start-without-rating">Старт без оценки</button>
+        <button type="button" class="btn-secondary" id="start-without-rating">Старт</button>
       </section>
 
       <section id="phase-run" class="phase" hidden>
@@ -168,7 +168,7 @@
 
       <section id="phase-complete" class="phase" hidden>
         <h2 class="complete-title" id="complete-title">Готово. Как сейчас?</h2>
-        <p class="stress-label">Напряжение сейчас:</p>
+        <p class="stress-label">Напряжение сейчас (необязательно):</p>
         <div class="stress-row" id="stress-after-row">
           <button type="button" class="stress-btn after" data-stress="1">1</button>
           <button type="button" class="stress-btn after" data-stress="2">2</button>
@@ -219,7 +219,7 @@
             <p class="tester-contact">Связь с разработчиком (Telegram): <a href="https://t.me/ViacheslavTa" target="_blank" rel="noopener noreferrer" style="color: var(--accent); font-weight: 600; text-decoration: underline;">@ViacheslavTa</a></p>
           </div>
           <div class="version-update-row">
-            <p class="version">Версия: v1.8-mvp.</p>
+            <p class="version">Версия: v2.0-mvp.</p>
             <button type="button" id="btn-check-update" class="btn-secondary btn-check-update">🔄 Проверить обновления</button>
             <span id="update-status" class="update-status" aria-live="polite"></span>
           </div>
@@ -358,25 +358,25 @@
               <h3>Дыхание и сброс напряжения (практика 30 сек)</h3>
               <p><strong>Исследование:</strong> В рандомизированном исследовании Стэнфордского университета (Balban et al., <em>Cell Reports Medicine</em>, 2023) сравнивали разные дыхательные техники и медитацию осознанности (5 минут в день в течение месяца). Практика «циклического вздоха» (двойной вдох с удлиненным выдохом) показала статистически более выраженное улучшение настроения и снижение частоты дыхания по сравнению с медитацией.</p>
               <p><strong>Модель:</strong> Удлиненный выдох активирует парасимпатический отдел нервной системы (замедляя пульс), а короткий дополнительный вдох помогает полнее расправить легкие.</p>
-              <p><strong>В SomaEnergy:</strong> Механика адаптирована до 2 циклов (30 секунд). Это не заменяет месячный 5-минутный протокол из исследования, а работает как быстрый физиологический «тормоз» сразу после напряженного звонка или письма.</p>
+              <p><strong>В SomaReset:</strong> Механика адаптирована до 2 циклов (30 секунд). Это не заменяет месячный 5-минутный протокол из исследования, а работает как быстрый физиологический «тормоз» сразу после напряженного звонка или письма.</p>
             </li>
             <li>
               <h3>Мышечное расслабление (Соматическая карта)</h3>
               <p><strong>Исследование:</strong> Прогрессивная мышечная релаксация (метод Э. Джейкобсона, 1938) имеет обширную доказательную базу: современные систематические обзоры подтверждают, что последовательное напряжение и расслабление мышц снижают уровень субъективной тревоги и физического стресса.</p>
               <p><strong>Модель:</strong> При работе за экраном стресс часто фиксируется в виде скрытого напряжения (челюсть, плечи, кисти). Краткое осознанное усиление напряжения с последующим сбросом помогает заметить зажим и вернуть контроль над телом.</p>
-              <p><strong>В SomaEnergy:</strong> Короткие действия за столом. Они не являются полным клиническим протоколом ПМР, а служат практическим способом быстро отпустить локальное напряжение.</p>
+              <p><strong>В SomaReset:</strong> Короткие действия за столом. Они не являются полным клиническим протоколом ПМР, а служат практическим способом быстро отпустить локальное напряжение.</p>
             </li>
             <li>
               <h3>Микроперерывы и зрительная нагрузка (практика 90 сек)</h3>
               <p><strong>Исследование:</strong> Метаанализ рабочих микроперерывов (Albulescu et al., <em>PLOS ONE</em>, 2022) показал, что короткие паузы достоверно снижают накопленную усталость и поддерживают бодрость. Эффект на продуктивность менее однозначен и зависит от длительности паузы и типа задачи. Для снижения зрительного утомления от работы вблизи на практике часто рекомендуют перевод взгляда вдаль (например, правило 20-20-20), хотя доказательная база по его эффективности остается смешанной.</p>
               <p><strong>Модель:</strong> Непрерывный фокус на мониторе поддерживает режим высокой когнитивной нагрузки. Смена фокусного расстояния и короткая пауза помогают выйти из зацикленных мыслей.</p>
-              <p><strong>В SomaEnergy:</strong> 90-секундный таймер используется как гигиенический перерыв между созвонами и задачами для переключения контекста.</p>
+              <p><strong>В SomaReset:</strong> 90-секундный таймер используется как гигиенический перерыв между созвонами и задачами для переключения контекста.</p>
             </li>
             <li>
               <h3>Маленький шаг против ступора (практика 5–15 мин)</h3>
               <p><strong>Исследование:</strong> Работы по планам намерений (<em>implementation intentions</em>, Gollwitzer, 1999) показывают, что конкретные планы «если–тогда» повышают вероятность начать и довести дело до конца. Подход поведенческой активации использует тот же принцип: минимальное конкретное действие вместо ожидания «настроя». Это рабочая основа для практики «маленького шага»; эффект против прокрастинации зависит от человека и задачи.</p>
               <p><strong>Модель:</strong> Ступор перед сложной задачей — это обычно не лень, а избегание дискомфорта от неопределенности или перфекционизма.</p>
-              <p><strong>В SomaEnergy:</strong> Выбор короткого интервала (5, 10 или 15 минут) — не магическая научная константа, а способ подобрать комфортный порог входа. Старт с 5 минут снимает страх перед объемом задачи и легализует «грязный черновик».</p>
+              <p><strong>В SomaReset:</strong> Выбор короткого интервала (5, 10 или 15 минут) — не магическая научная константа, а способ подобрать комфортный порог входа. Старт с 5 минут снимает страх перед объемом задачи и легализует «грязный черновик».</p>
             </li>
           </ol>
         </div>

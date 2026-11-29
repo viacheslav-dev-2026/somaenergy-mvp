@@ -451,6 +451,10 @@ label[for="session-note"] {
   margin-bottom: 20px;
 }
 
+.stress-row[hidden] {
+  display: none !important;
+}
+
 .stress-btn {
   width: 48px;
   height: 48px;
