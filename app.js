@@ -4,19 +4,33 @@
   const STORAGE_KEY = "soma_sessions";
   const SKIP_INTRO_KEY = "soma_skip_intro";
   const DRAFT_DURATION_KEY = "soma_draft_duration";
+  const SEEN_KEYS = {
+    reset30: "somareset_seen_reset30",
+    pause90: "somareset_seen_pause90"
+  };
   const DRAFT_ALLOWED = [300, 600, 900];
   let draftDurationSec = 300;
 
   const PRACTICE_HOWTO = {
     reset30: [
-      "Что делать: сядь удобно, стопы на полу. За 30 секунд мы сделаем 2 полных дыхательных цикла. Следуй за кругом: глубокий вдох носом (4 с), короткий довдох до верха легких (2 с) и долгий мягкий выдох ртом (8 с).",
-      "Сигналы: высокий тон — начало вдоха; низкий тон — начало длинного выдоха; вибрация в паузе — сигнал разомкнуть челюсть и расслабить кисти рук; двойной тон в конце — завершение (2 полных цикла)."
+      "Сядь удобно, стопы на полу. За 30 секунд сделаешь 2 дыхательных цикла.",
+      "Следуй за кругом и звуками:",
+      [
+        "Высокий тон — вдох носом (4 сек), затем короткий довдох.",
+        "Низкий тон — длинный спокойный выдох ртом (8 сек). Отпусти плечи и челюсть.",
+        "В конце — двойной сигнал."
+      ],
+      "Не старайся дышать идеально. Просто следуй ритму."
     ],
     pause90: [
-      "Что делать: сразу после старта отведи взгляд от экрана в окно (вдаль) или прикрой глаза. Не нужно смотреть на экран во время таймера. Можно закрыть глаза или смотреть вдаль — ориентируйся на звуки.",
-      "Звучат только три сигнала: старт (мягкий тон), колокольчик на 45 секундах и двойной тон в конце на 90 секундах. Промежуточных звуков нет.",
-      "Сигнал 45 секунд (звук мягкого колокольчика): услышав колокольчик в середине практики, не фокусируй взгляд на экране. Сделай спокойный выдох и безоценочно проверь тело на зажимы (челюсть, плечи, кисти, поясница, стопы). Если ничего не заметил — ничего не выдумывай и спокойно дыши дальше.",
-      "Сигнал 90 секунд (двойной тон): практика окончена, возвращайся к экрану."
+      "Отведи взгляд от экрана вдаль (в окно или на дальнюю стену). Расслабь глаза, лоб и челюсть.",
+      "Что происходит:",
+      [
+        "В начале — короткий сигнал старта.",
+        "На 45-й секунде — мягкий колокольчик. После него мягко поморгай и просто следи за дыханием.",
+        "В конце — двойной сигнал."
+      ],
+      "Можно закрыть глаза после старта. Главное — не смотреть в монитор."
     ],
     draft15: [
       "Что делать: выбери длительность (начни с 5 минут) и впиши минимальный шаг, который реально набросать без перфекционизма. При желании включи \"Фоновый шум\".",
@@ -132,6 +146,8 @@
     stressAfterBtns: document.querySelectorAll("#stress-after-row .stress-btn"),
     sessionNote: document.getElementById("session-note"),
     btnSaveSession: document.getElementById("btn-save-session"),
+    btnHowtoComplete: document.getElementById("btn-howto-complete"),
+    completeHowtoBody: document.getElementById("complete-howto-body"),
     modalAbout: document.getElementById("modal-about"),
     modalBackdrop: document.getElementById("modal-backdrop"),
     modalClose: document.getElementById("modal-close"),
@@ -568,21 +584,50 @@
     switchTab("now");
   }
 
-  function fillPracticeHowto(practiceId) {
-    const lines = PRACTICE_HOWTO[practiceId] || [];
-    el.practiceHowtoBody.innerHTML = "";
-    lines.forEach((line) => {
-      const p = document.createElement("p");
-      if (line === "iphone") {
+  function hasSeenHowto(practiceId) {
+    const key = SEEN_KEYS[practiceId];
+    if (!key) return true;
+    return storageGet(key) === "true";
+  }
+
+  function markHowtoSeen(practiceId) {
+    const key = SEEN_KEYS[practiceId];
+    if (key) storageSet(key, "true");
+  }
+
+  function renderHowtoInto(container, practiceId) {
+    if (!container) return;
+    container.innerHTML = "";
+    const blocks = PRACTICE_HOWTO[practiceId] || [];
+    blocks.forEach((block) => {
+      if (block === "iphone") {
+        const p = document.createElement("p");
         p.className = "howto-iphone";
         p.textContent =
           "На iPhone убедитесь, что выключен боковой рычажок беззвучного режима, чтобы слышать сигналы.";
-      } else {
-        p.textContent = line;
+        container.appendChild(p);
+        return;
       }
-      el.practiceHowtoBody.appendChild(p);
+      if (Array.isArray(block)) {
+        const ul = document.createElement("ul");
+        ul.className = "howto-list";
+        block.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          ul.appendChild(li);
+        });
+        container.appendChild(ul);
+        return;
+      }
+      const p = document.createElement("p");
+      p.textContent = block;
+      container.appendChild(p);
     });
-    el.practiceHowto.open = false;
+  }
+
+  function fillPracticeHowto(practiceId, open) {
+    renderHowtoInto(el.practiceHowtoBody, practiceId);
+    el.practiceHowto.open = !!open;
   }
 
   async function requestWakeLock() {
@@ -632,7 +677,6 @@
     const p = PRACTICES[practiceId];
     el.preTitle.textContent = p.title;
     el.preSub.textContent = p.subtitle;
-    fillPracticeHowto(practiceId);
     el.microTask.value = "";
     el.draftTaskBlock.hidden = practiceId !== "draft15";
     el.durationBtns.forEach((b) => {
@@ -642,17 +686,21 @@
     });
     el.stressBeforeBtns.forEach((b) => {
       b.classList.remove("selected");
-      b.disabled = practiceId === "draft15";
+      b.disabled = true;
     });
-    el.startWithoutRating.disabled = practiceId === "draft15";
 
-    const startImmediately = practiceId !== "draft15";
-    el.phasePre.hidden = startImmediately;
+    const firstHowto = !hasSeenHowto(practiceId);
+    const showPre = practiceId === "draft15" || firstHowto;
+    el.startWithoutRating.disabled = practiceId === "draft15";
+    el.startWithoutRating.textContent = firstHowto && practiceId !== "draft15" ? "Начать" : "Старт";
+    fillPracticeHowto(practiceId, firstHowto && practiceId !== "draft15");
+
+    el.phasePre.hidden = !showPre;
     el.phaseRun.hidden = true;
     el.phaseComplete.hidden = true;
     el.overlay.hidden = false;
     document.body.style.overflow = "hidden";
-    if (startImmediately) startRun();
+    if (!showPre) startRun();
   }
 
   function closeOverlayCleanup() {
@@ -757,6 +805,10 @@
     el.sessionNote.value = "";
     stressAfter = null;
     el.btnSaveSession.disabled = false;
+    if (el.completeHowtoBody) {
+      el.completeHowtoBody.hidden = true;
+      el.completeHowtoBody.innerHTML = "";
+    }
   }
 
   function stopTick() {
@@ -825,6 +877,7 @@
   function beginWithoutRating() {
     unlockAudio();
     stressBefore = null;
+    if (currentPracticeId) markHowtoSeen(currentPracticeId);
     startRun();
   }
 
@@ -922,6 +975,18 @@
   });
 
   el.btnSaveSession.addEventListener("click", saveSession);
+
+  if (el.btnHowtoComplete) {
+    el.btnHowtoComplete.addEventListener("click", () => {
+      if (!el.completeHowtoBody || !currentPracticeId) return;
+      if (el.completeHowtoBody.hidden) {
+        renderHowtoInto(el.completeHowtoBody, currentPracticeId);
+        el.completeHowtoBody.hidden = false;
+      } else {
+        el.completeHowtoBody.hidden = true;
+      }
+    });
+  }
 
   [el.overlayStopRun, el.overlayStopTop, el.btnStopEarly].forEach((btn) => {
     btn.addEventListener("click", stopPracticeEarly);

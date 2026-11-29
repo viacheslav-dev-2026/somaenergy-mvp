@@ -205,6 +205,51 @@ body.intro-open {
   margin-bottom: 0;
 }
 
+.howto-list {
+  margin: 0 0 8px;
+  padding-left: 1.15em;
+}
+
+.howto-list li {
+  margin: 0 0 6px;
+}
+
+.howto-list li:last-child {
+  margin-bottom: 0;
+}
+
+.howto-link {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: underline;
+}
+
+.howto-link:hover,
+.howto-link:focus-visible {
+  color: var(--text);
+}
+
+.complete-howto {
+  margin-top: 10px;
+  background: var(--surface);
+  border: 1px solid rgba(197, 209, 224, 0.22);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+
+.complete-howto[hidden] {
+  display: none !important;
+}
+
 .howto-iphone {
   font-size: 0.8rem;
   color: var(--muted);
@@ -451,7 +496,8 @@ label[for="session-note"] {
   margin-bottom: 20px;
 }
 
-.stress-row[hidden] {
+.stress-row[hidden],
+#stress-before-row {
   display: none !important;
 }
 
