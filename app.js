@@ -8,7 +8,7 @@
     pause90: "somareset_seen_pause90"
   };
   const SETTINGS_KEY = "soma_settings_main_page";
-  const CURRENT_CACHE_NAME = "somareset-v2.4";
+  const CURRENT_CACHE_NAME = "somareset-v2.5";
   const LEGACY_CACHE_NAMES = [
     "somaenergy-v1.4",
     "somaenergy-v1.5",
@@ -17,7 +17,8 @@
     "somareset-v2.0",
     "somareset-v2.1",
     "somareset-v2.2",
-    "somareset-v2.3"
+    "somareset-v2.3",
+    "somareset-v2.4"
   ];
   const DEFAULT_MAIN_PAGE_SETTINGS = {
     version: 1,

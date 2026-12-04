@@ -918,8 +918,12 @@ label[for="session-note"] {
 
 .modal-head {
   display: flex;
-  align-items: flex-start;
-  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  height: auto;
+  overflow: visible;
   flex-shrink: 0;
 }
 
@@ -951,14 +955,13 @@ label[for="session-note"] {
   gap: 0;
   border-bottom: 1px solid rgba(141, 153, 174, 0.25);
   margin: 0;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow: visible;
 }
 
 .modal-tab {
   display: inline-flex;
   align-items: center;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   background: transparent;
   border: none;
@@ -1353,14 +1356,31 @@ label[for="session-note"] {
   right: 10px;
 }
 
-@media (max-width: 360px) {
+@media (max-width: 390px) {
+  #modal-about .modal-panel {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
   .modal-tab {
-    padding: 8px 6px;
-    font-size: 0.78rem;
+    font-size: 13px;
+    padding: 6px 8px;
+    white-space: nowrap;
   }
 
   .modal-close-x {
-    padding: 8px 6px;
+    flex-shrink: 0;
+    padding: 6px 8px;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 390px) {
+  .modal-tabs {
+    flex-wrap: nowrap;
+  }
+
+  .modal-tab {
+    padding: 6px 5px;
   }
 }
 
