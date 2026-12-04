@@ -17,41 +17,34 @@
       <div class="header-actions">
         <button type="button" class="guide-btn" id="btn-guide" aria-label="Гид">📖 Гид</button>
         <button type="button" class="icon-btn" id="btn-about" aria-label="О приложении">ⓘ</button>
+        <button type="button" class="icon-btn" id="btn-settings" aria-label="Настройки">⚙️</button>
       </div>
     </header>
 
     <main id="view-intro" class="view" hidden>
-      <h1 class="intro-title">SomaReset — короткие восстановительные микро-ретриты в течение рабочего дня</h1>
+      <h1 class="intro-title">Гид</h1>
+      <p class="intro-lead">SomaReset помогает за минуту сбросить зажим за столом, разгрузить взгляд и сдвинуть задачу с места. Это короткая саморегуляция, а не лечение и не замена врачу.</p>
 
       <section class="intro-block">
-        <h2>Назначение и безопасность</h2>
-        <p>Приложение помогает снизить моментное психофизическое напряжение, сбросить мышечный панцирь и вернуть ясность ума за 30–90 секунд прямо на рабочем месте. Это инструмент саморегуляции и работы над собой. Он не заменяет врача или психотерапию в критических состояниях.</p>
-      </section>
-
-      <section class="intro-privacy" aria-label="Защита приватности">
-        <p><span aria-hidden="true">🔒</span> 100% приватно: приложение работает полностью автономно на твоем ноутбуке или смартфоне. Все оценки состояния и заметки сохраняются исключительно в памяти твоего браузера (localStorage) и никуда не передаются.</p>
-      </section>
-
-      <section class="intro-block">
-        <h2>Как это действует и как часто применять</h2>
+        <h2>Три практики</h2>
         <ul class="intro-practices">
-          <li><strong>Сброс зажима (30 сек)</strong> — включает парасимпатическую нервную систему через двойной физиологический вздох и снятие зажимов. Когда делать: сразу после сложного звонка, конфликта или чтения жесткого письма (4–6 раз в день).</li>
-          <li><strong>Разгрузка фокуса (90 сек)</strong> — снимает спазм глазодвигательных мышц и переключает мозг из туннельной суеты в широкое присутствие. Когда делать: каждые 1.5–2 часа работы за монитором.</li>
-          <li><strong>Сдвинуть с мёртвой точки (5–15 мин)</strong> — снижает страх перед сложной задачей за счет легализации неидеального черновика. Когда делать: 1–2 раза в день при прокрастинации.</li>
+          <li><strong>Сброс зажима</strong> — сразу после напряжённого звонка, письма или конфликта.</li>
+          <li><strong>Разгрузка фокуса</strong> — когда глаза устали от экрана и в голове каша.</li>
+          <li><strong>Сдвинуть с мёртвой точки</strong> — когда есть задача, но ты застрял перед стартом.</li>
         </ul>
       </section>
 
+      <section class="intro-privacy" aria-label="Защита приватности">
+        <p><span aria-hidden="true">🔒</span> Всё остаётся на твоём устройстве: без аккаунтов, серверов и отправки заметок.</p>
+      </section>
+
       <section class="intro-block">
-        <h2>Главный принцип — безоценочность</h2>
-        <p>Что значит наблюдать безоценочно: во время микро-практики не вовлекайся в оценки &quot;хорошо / плохо&quot;, &quot;легко / тяжело&quot;, &quot;напряжено / расслаблено&quot;. Не пытайся насильно заставить себя расслабиться. Если при сканировании тела ты заметил зажим — мягко отпусти его с выдохом. Если ты ничего не почувствовал или напряжение осталось — это абсолютно нормально, не ищи ощущения специально и просто продолжай упражнение до финального звука.</p>
+        <h2>Безоценочность</h2>
+        <p>Не оценивай, «получилось» ли. Заметил зажим — отпусти. Ничего не почувствовал — тоже нормально: просто дойди до финального звука.</p>
       </section>
 
       <div class="intro-cta">
-        <label class="toggle intro-skip" hidden>
-          <input type="checkbox" id="skip-intro" checked>
-          <span>Сделать страницу с упражнениями первой по умолчанию (не показывать это описание при входе)</span>
-        </label>
-        <button type="button" class="btn-primary" id="btn-intro-continue">Перейти к упражнениям →</button>
+        <button type="button" class="btn-primary" id="btn-intro-continue">К практикам →</button>
       </div>
     </main>
 
@@ -59,34 +52,37 @@
       <p class="datetime" id="datetime" aria-live="polite"></p>
       <h1 class="screen-title">Что сейчас мешает?</h1>
       <div class="cards">
-        <button type="button" class="card" data-practice="reset30">
+        <div class="card" role="button" tabindex="0" data-practice="reset30" aria-label="Сброс зажима, 30 секунд">
           <span class="card-icon" aria-hidden="true">🌀</span>
           <span class="card-body">
             <span class="card-title">Сброс зажима</span>
             <span class="card-sub">После напряжённого созвона или письма. Сжаты плечи, челюсть, сбилось дыхание.</span>
           </span>
           <span class="badge">30 сек</span>
-        </button>
-        <button type="button" class="card" data-practice="pause90">
+          <button type="button" class="card-desc-link" data-practice="reset30">Описание практики</button>
+        </div>
+        <div class="card" role="button" tabindex="0" data-practice="pause90" aria-label="Разгрузка фокуса, 90 секунд">
           <span class="card-icon" aria-hidden="true">🌫</span>
           <span class="card-body">
             <span class="card-title">Разгрузка фокуса</span>
             <span class="card-sub">Спешка и каша в голове. Устали глаза от экрана, трудно переключиться.</span>
           </span>
           <span class="badge">90 сек</span>
-        </button>
-        <button type="button" class="card" data-practice="draft15">
+          <button type="button" class="card-desc-link" data-practice="pause90">Описание практики</button>
+        </div>
+        <div class="card" role="button" tabindex="0" data-practice="draft15" aria-label="Сдвинуть с мёртвой точки, 5–15 минут">
           <span class="card-icon" aria-hidden="true">🧊</span>
           <span class="card-body">
             <span class="card-title">Сдвинуть с мёртвой точки</span>
             <span class="card-sub">Есть сложная задача, но возникает ступор. Выбери короткий слот для черновика.</span>
           </span>
           <span class="badge">5–15 мин</span>
-        </button>
+          <button type="button" class="card-desc-link" data-practice="draft15">Описание практики</button>
+        </div>
       </div>
       <footer class="main-footer">
-        Перерыв — это техобслуживание мозга, а не лень. Инструмент самостоятельной регуляции. Не заменяет врача.
-        <p class="privacy-line">🔒 Все данные и заметки остаются только на вашем устройстве.</p>
+        Короткие практики за столом. Не заменяет врача.
+        <p class="privacy-line">🔒 Данные и заметки остаются только на твоём устройстве.</p>
       </footer>
     </main>
 
@@ -114,6 +110,26 @@
       <section id="phase-pre" class="phase">
         <h2 class="practice-title" id="pre-title"></h2>
         <p class="practice-sub" id="pre-sub"></p>
+        <p class="prep-instruction" id="prep-instruction" hidden>Ознакомься с шагами сейчас. Во время практики можешь ориентироваться на звуковые сигналы — экран можно не смотреть.</p>
+        <div id="prep-about-block" hidden>
+          <h3 class="prep-heading">О практике</h3>
+          <p class="prep-about" id="prep-about"></p>
+        </div>
+        <div class="prep-timeline-wrap" id="prep-timeline-wrap" hidden>
+          <h3 class="prep-heading">Последовательность действий</h3>
+          <div class="table-scroll">
+            <table class="prep-timeline">
+              <thead>
+                <tr>
+                  <th>Время</th>
+                  <th>Что делать</th>
+                  <th>Сигнал приложения</th>
+                </tr>
+              </thead>
+              <tbody id="prep-timeline-body"></tbody>
+            </table>
+          </div>
+        </div>
 
         <div id="draft-task-block" class="draft-task-block" hidden>
           <label for="micro-task">Первый шаг (что набросаю сейчас):</label>
@@ -140,7 +156,10 @@
           <button type="button" class="stress-btn" data-stress="4">4</button>
           <button type="button" class="stress-btn" data-stress="5">5</button>
         </div>
-        <button type="button" class="btn-secondary" id="start-without-rating">Старт</button>
+        <div class="prep-actions">
+          <button type="button" class="btn-secondary" id="btn-prep-back">Назад</button>
+          <button type="button" class="btn-secondary" id="start-without-rating">Начать практику</button>
+        </div>
       </section>
 
       <section id="phase-run" class="phase" hidden>
@@ -188,13 +207,14 @@
   <div id="modal-about" class="modal" hidden role="dialog" aria-labelledby="about-heading">
     <div class="modal-backdrop" id="modal-backdrop"></div>
     <div class="modal-panel">
-      <button type="button" class="modal-close-x" id="modal-close" aria-label="Закрыть">✕</button>
       <h2 id="about-heading" class="visually-hidden">О приложении</h2>
-
-      <div class="modal-tabs" role="tablist" aria-label="Разделы о приложении">
-        <button type="button" class="modal-tab modal-tab-active" role="tab" aria-selected="true" data-about-tab="method" id="tab-method">О методе</button>
-        <button type="button" class="modal-tab" role="tab" aria-selected="false" data-about-tab="map" id="tab-map">Соматическая карта</button>
-        <button type="button" class="modal-tab" role="tab" aria-selected="false" data-about-tab="research" id="tab-research">Исследования</button>
+      <div class="modal-head">
+        <div class="modal-tabs" role="tablist" aria-label="Разделы о приложении">
+          <button type="button" class="modal-tab modal-tab-active" role="tab" aria-selected="true" data-about-tab="method" id="tab-method">О методе</button>
+          <button type="button" class="modal-tab" role="tab" aria-selected="false" data-about-tab="map" id="tab-map">Соматическая карта</button>
+          <button type="button" class="modal-tab" role="tab" aria-selected="false" data-about-tab="research" id="tab-research">Исследования</button>
+        </div>
+        <button type="button" class="modal-close-x" id="modal-close" aria-label="Закрыть">✕</button>
       </div>
 
       <div class="modal-body">
@@ -221,7 +241,7 @@
             <p class="tester-contact">Связь с разработчиком (Telegram): <a href="https://t.me/ViacheslavTa" target="_blank" rel="noopener noreferrer" style="color: var(--accent); font-weight: 600; text-decoration: underline;">@ViacheslavTa</a></p>
           </div>
           <div class="version-update-row">
-            <p class="version">Версия: v2.1-mvp.</p>
+            <p class="version">Версия: v2.3-mvp.</p>
             <button type="button" id="btn-check-update" class="btn-secondary btn-check-update">🔄 Проверить обновления</button>
             <span id="update-status" class="update-status" aria-live="polite"></span>
           </div>
@@ -357,7 +377,7 @@
           <p class="research-intro">Мы разделяем проверяемые научные данные, физиологические модели и наши практические адаптации. Короткие упражнения не заменяют длительные клинические протоколы, но опираются на их механику.</p>
           <ol class="research-list">
             <li>
-              <h3>Дыхание и сброс напряжения (практика 30 сек)</h3>
+              <h3>Сброс зажима (практика 30 сек)</h3>
               <p><strong>Исследование:</strong> В рандомизированном исследовании Стэнфордского университета (Balban et al., <em>Cell Reports Medicine</em>, 2023) сравнивали разные дыхательные техники и медитацию осознанности (5 минут в день в течение месяца). Практика «циклического вздоха» (двойной вдох с удлиненным выдохом) показала статистически более выраженное улучшение настроения и снижение частоты дыхания по сравнению с медитацией.</p>
               <p><strong>Модель:</strong> Удлиненный выдох активирует парасимпатический отдел нервной системы (замедляя пульс), а короткий дополнительный вдох помогает полнее расправить легкие.</p>
               <p><strong>В SomaReset:</strong> Механика адаптирована до 2 циклов (30 секунд). Это не заменяет месячный 5-минутный протокол из исследования, а работает как быстрый физиологический «тормоз» сразу после напряженного звонка или письма.</p>
@@ -369,13 +389,13 @@
               <p><strong>В SomaReset:</strong> Короткие действия за столом. Они не являются полным клиническим протоколом ПМР, а служат практическим способом быстро отпустить локальное напряжение.</p>
             </li>
             <li>
-              <h3>Микроперерывы и зрительная нагрузка (практика 90 сек)</h3>
+              <h3>Разгрузка фокуса (практика 90 сек)</h3>
               <p><strong>Исследование:</strong> Метаанализ рабочих микроперерывов (Albulescu et al., <em>PLOS ONE</em>, 2022) показал, что короткие паузы достоверно снижают накопленную усталость и поддерживают бодрость. Эффект на продуктивность менее однозначен и зависит от длительности паузы и типа задачи. Для снижения зрительного утомления от работы вблизи на практике часто рекомендуют перевод взгляда вдаль (например, правило 20-20-20), хотя доказательная база по его эффективности остается смешанной.</p>
               <p><strong>Модель:</strong> Непрерывный фокус на мониторе поддерживает режим высокой когнитивной нагрузки. Смена фокусного расстояния и короткая пауза помогают выйти из зацикленных мыслей.</p>
               <p><strong>В SomaReset:</strong> 90-секундный таймер используется как гигиенический перерыв между созвонами и задачами для переключения контекста.</p>
             </li>
             <li>
-              <h3>Маленький шаг против ступора (практика 5–15 мин)</h3>
+              <h3>Сдвинуть с мёртвой точки (практика 5–15 мин)</h3>
               <p><strong>Исследование:</strong> Работы по планам намерений (<em>implementation intentions</em>, Gollwitzer, 1999) показывают, что конкретные планы «если–тогда» повышают вероятность начать и довести дело до конца. Подход поведенческой активации использует тот же принцип: минимальное конкретное действие вместо ожидания «настроя». Это рабочая основа для практики «маленького шага»; эффект против прокрастинации зависит от человека и задачи.</p>
               <p><strong>Модель:</strong> Ступор перед сложной задачей — это обычно не лень, а избегание дискомфорта от неопределенности или перфекционизма.</p>
               <p><strong>В SomaReset:</strong> Выбор короткого интервала (5, 10 или 15 минут) — не магическая научная константа, а способ подобрать комфортный порог входа. Старт с 5 минут снимает страх перед объемом задачи и легализует «грязный черновик».</p>
@@ -383,6 +403,16 @@
           </ol>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div id="modal-settings" class="modal" hidden role="dialog" aria-labelledby="settings-heading">
+    <div class="modal-backdrop" id="settings-backdrop"></div>
+    <div class="modal-panel settings-panel">
+      <button type="button" class="modal-close-x" id="settings-close" aria-label="Закрыть">✕</button>
+      <h2 id="settings-heading" class="settings-title">Настройки</h2>
+      <p class="settings-intro">Для каждой практики можно отдельно решить, показывать ли ссылку «Описание практики» на карточке и открывать ли экран подготовки перед запуском.</p>
+      <div id="settings-practices"></div>
     </div>
   </div>
 

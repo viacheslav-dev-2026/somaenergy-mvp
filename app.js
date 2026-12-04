@@ -2,14 +2,77 @@
   "use strict";
 
   const STORAGE_KEY = "soma_sessions";
-  const SKIP_INTRO_KEY = "soma_skip_intro";
   const DRAFT_DURATION_KEY = "soma_draft_duration";
   const SEEN_KEYS = {
     reset30: "somareset_seen_reset30",
     pause90: "somareset_seen_pause90"
   };
+  const SETTINGS_KEY = "soma_settings_main_page";
+  const CURRENT_CACHE_NAME = "somareset-v2.3";
+  const LEGACY_CACHE_NAMES = [
+    "somaenergy-v1.4",
+    "somaenergy-v1.5",
+    "somaenergy-mvp-v1.7",
+    "somaenergy-mvp-v1.8",
+    "somareset-v2.0",
+    "somareset-v2.1",
+    "somareset-v2.2"
+  ];
+  const DEFAULT_MAIN_PAGE_SETTINGS = {
+    version: 1,
+    practices: {
+      reset30: { showDescLink: true, showPrep: true },
+      pause90: { showDescLink: true, showPrep: true },
+      draft15: { showDescLink: true, showPrep: false }
+    }
+  };
+  const PREP_INSTRUCTION = {
+    reset30:
+      "Ознакомься с шагами сейчас. Во время практики можешь ориентироваться на звуковые сигналы — экран можно не смотреть.",
+    pause90:
+      "Ознакомься с шагами сейчас. Во время практики лучше не смотреть на экран: ориентируйся на стартовый тон, колокольчик на 45-й секунде и финальный двойной сигнал.",
+    draft15:
+      "Ознакомься с ходом сейчас. Во время черновика старт без тона; в конце выбранного интервала прозвучит двойной сигнал."
+  };
+  const PREP_ABOUT = {
+    reset30:
+      "Короткий сброс мышечного зажима за экраном: два дыхательных цикла. Высокий тон — вдох через нос, низкий — мягкий выдох ртом. На 14-й секунде разомкни челюсть и расслабь кисти: отдельного тона нет, только короткая вибрация. Это не медитация и не дыхательная терапия — ты просто даёшь телу короткий сигнал, что можно отпустить.",
+    pause90:
+      "90 секунд без экрана в фокусе. Отведи взгляд вдаль и дай глазам и вниманию разгрузиться. На 45-й секунде колокольчик напомнит пройтись вниманием по телу: челюсть, шея, плечи, кисти, поясница, икры. Это пауза, а не сессия осознанности.",
+    draft15:
+      "Ты выбираешь небольшой первый шаг и слот 5, 10 или 15 минут, чтобы набросать черновик без оценки качества. Старт без тона. На середине на экране появится «Черновик — это нормально». В конце выбранного интервала — двойной тон и вибрация. Фоновый шум можно включить по желанию."
+  };
+  const PREP_TIMELINES = {
+    reset30: [
+      { time: "0–4 сек", action: "Вдох через нос", signal: "Высокий тон (528 Гц)" },
+      { time: "4–6 сек", action: "Короткий довдох", signal: "Отдельного сигнала нет" },
+      { time: "6–14 сек", action: "Долгий мягкий выдох ртом", signal: "Низкий тон (264 Гц)" },
+      { time: "14–16 сек", action: "Разомкни челюсть, расслабь кисти", signal: "Короткая вибрация (без тона)" },
+      { time: "16–20 сек", action: "Вдох через нос", signal: "Высокий тон (528 Гц)" },
+      { time: "20–22 сек", action: "Короткий довдох", signal: "Отдельного сигнала нет" },
+      { time: "22–30 сек", action: "Выдох, опусти плечи, отпусти поясницу и стопы", signal: "Низкий тон (264 Гц)" },
+      { time: "~29.2 сек", action: "Завершение практики", signal: "Двойной финальный тон + вибрация" }
+    ],
+    pause90: [
+      { time: "0–15 сек", action: "Отведи взгляд от экрана вдаль (окно, небо, дальняя точка)", signal: "Короткий стартовый тон (440 Гц)" },
+      { time: "15–30 сек", action: "Смотри мягко, расфокусированно", signal: "Отдельного сигнала нет" },
+      { time: "30–45 сек", action: "Оставь взгляд мягким или прикрой глаза", signal: "Отдельного сигнала нет" },
+      { time: "45–60 сек", action: "Пройдись вниманием по телу: челюсть, шея, плечи, кисти, поясница, икры", signal: "Колокольчик + короткая вибрация" },
+      { time: "60–75 сек", action: "Замечай напряжение или шум как есть, без борьбы", signal: "Отдельного сигнала нет" },
+      { time: "75–90 сек", action: "Спокойно дыши рядом с ощущением", signal: "Отдельного сигнала нет" },
+      { time: "90 сек", action: "Завершение практики", signal: "Двойной финальный тон + вибрация" }
+    ],
+    draft15: [
+      { time: "Старт", action: "Набросай черновик выбранного первого шага без оценки качества", signal: "Без стартового сигнала (опционально фоновый шум)" },
+      { time: "Середина", action: "Напоминание на экране: «Черновик — это нормально»", signal: "Отдельного сигнала нет" },
+      { time: "Финал", action: "Завершение выбранного интервала (5, 10 или 15 мин)", signal: "Двойной финальный тон + вибрация" }
+    ]
+  };
   const DRAFT_ALLOWED = [300, 600, 900];
   let draftDurationSec = 300;
+  let prepView = "none";
+  let prepReturnToTimeline = false;
+  let lastMainTab = "now";
 
   const PRACTICE_HOWTO = {
     reset30: [
@@ -112,7 +175,6 @@
     viewDynamics: document.getElementById("view-dynamics"),
     bottomNav: document.querySelector(".bottom-nav"),
     btnGuide: document.getElementById("btn-guide"),
-    skipIntro: document.getElementById("skip-intro"),
     btnIntroContinue: document.getElementById("btn-intro-continue"),
     practiceHowto: document.getElementById("practice-howto"),
     practiceHowtoBody: document.getElementById("practice-howto-body"),
@@ -131,6 +193,17 @@
     durationBtns: document.querySelectorAll("#duration-row .duration-btn"),
     stressBeforeBtns: document.querySelectorAll("#stress-before-row .stress-btn"),
     startWithoutRating: document.getElementById("start-without-rating"),
+    btnPrepBack: document.getElementById("btn-prep-back"),
+    prepInstruction: document.getElementById("prep-instruction"),
+    prepAboutBlock: document.getElementById("prep-about-block"),
+    prepAbout: document.getElementById("prep-about"),
+    prepTimelineWrap: document.getElementById("prep-timeline-wrap"),
+    prepTimelineBody: document.getElementById("prep-timeline-body"),
+    btnSettings: document.getElementById("btn-settings"),
+    modalSettings: document.getElementById("modal-settings"),
+    settingsBackdrop: document.getElementById("settings-backdrop"),
+    settingsClose: document.getElementById("settings-close"),
+    settingsPractices: document.getElementById("settings-practices"),
     runTitle: document.getElementById("run-title"),
     timerDisplay: document.getElementById("timer-display"),
     breathCircle: document.getElementById("breath-circle"),
@@ -546,42 +619,142 @@
     });
   }
 
-  function setSkipIntroCheckbox() {
-    el.skipIntro.checked = storageGet(SKIP_INTRO_KEY) !== "false";
-  }
-
   function setNavVisible(visible) {
     if (!el.bottomNav) return;
     el.bottomNav.hidden = !visible;
     document.body.classList.toggle("intro-open", !visible);
   }
 
+  function isAboutOpen() {
+    return !!(el.modalAbout && !el.modalAbout.hidden);
+  }
+
+  function isSettingsOpen() {
+    return !!(el.modalSettings && !el.modalSettings.hidden);
+  }
+
+  function isIntroOpen() {
+    return !!(el.viewIntro && !el.viewIntro.hidden);
+  }
+
+  function restoreBodyScroll() {
+    const overlayOpen = el.overlay && !el.overlay.hidden;
+    if (!overlayOpen && !isAboutOpen() && !isSettingsOpen()) {
+      document.body.style.overflow = "";
+    }
+  }
+
+  function showMainViews(tab) {
+    const target = tab === "dynamics" ? "dynamics" : "now";
+    lastMainTab = target;
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.classList.toggle("nav-active", btn.dataset.tab === target);
+    });
+    if (el.viewIntro) el.viewIntro.hidden = true;
+    el.viewNow.hidden = target !== "now";
+    el.viewDynamics.hidden = target !== "dynamics";
+    setNavVisible(true);
+    if (target === "dynamics") renderDynamics();
+  }
+
   function showIntro() {
+    if (isIntroOpen()) {
+      switchTab(lastMainTab);
+      return;
+    }
+    if (el.modalAbout) el.modalAbout.hidden = true;
+    if (el.modalSettings) el.modalSettings.hidden = true;
+    restoreBodyScroll();
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.classList.remove("nav-active");
     });
     el.viewIntro.hidden = false;
     el.viewNow.hidden = true;
     el.viewDynamics.hidden = true;
-    setNavVisible(false);
-    setSkipIntroCheckbox();
+    setNavVisible(true);
     window.scrollTo(0, 0);
   }
 
   function switchTab(tab) {
-    document.querySelectorAll(".nav-item").forEach((btn) => {
-      btn.classList.toggle("nav-active", btn.dataset.tab === tab);
-    });
-    el.viewIntro.hidden = true;
-    el.viewNow.hidden = tab !== "now";
-    el.viewDynamics.hidden = tab !== "dynamics";
-    setNavVisible(true);
-    if (tab === "dynamics") renderDynamics();
+    if (el.modalAbout) el.modalAbout.hidden = true;
+    if (el.modalSettings) el.modalSettings.hidden = true;
+    showMainViews(tab);
+    restoreBodyScroll();
   }
 
   function goToExercisesFromIntro() {
-    storageSet(SKIP_INTRO_KEY, el.skipIntro.checked ? "true" : "false");
     switchTab("now");
+  }
+
+  function cloneDefaults() {
+    return JSON.parse(JSON.stringify(DEFAULT_MAIN_PAGE_SETTINGS));
+  }
+
+  function normalizePracticeFlags(raw, defaults) {
+    const src = raw && typeof raw === "object" ? raw : {};
+    return {
+      showDescLink: typeof src.showDescLink === "boolean" ? src.showDescLink : defaults.showDescLink,
+      showPrep: typeof src.showPrep === "boolean" ? src.showPrep : defaults.showPrep
+    };
+  }
+
+  function getMainPageSettings() {
+    const defaults = cloneDefaults();
+    try {
+      const raw = storageGet(SETTINGS_KEY);
+      if (!raw) return defaults;
+      const parsed = JSON.parse(raw);
+      const fromPractices = parsed && parsed.practices && typeof parsed.practices === "object" ? parsed.practices : parsed;
+      defaults.practices.reset30 = normalizePracticeFlags(fromPractices && fromPractices.reset30, DEFAULT_MAIN_PAGE_SETTINGS.practices.reset30);
+      defaults.practices.pause90 = normalizePracticeFlags(fromPractices && fromPractices.pause90, DEFAULT_MAIN_PAGE_SETTINGS.practices.pause90);
+      defaults.practices.draft15 = normalizePracticeFlags(fromPractices && fromPractices.draft15, DEFAULT_MAIN_PAGE_SETTINGS.practices.draft15);
+      return defaults;
+    } catch {
+      return cloneDefaults();
+    }
+  }
+
+  function saveMainPageSettings(settings) {
+    storageSet(SETTINGS_KEY, JSON.stringify(settings));
+  }
+
+  function applyDescLinkVisibility() {
+    const settings = getMainPageSettings();
+    document.querySelectorAll(".card-desc-link").forEach((btn) => {
+      const id = btn.dataset.practice;
+      const flags = settings.practices[id];
+      btn.hidden = !(flags && flags.showDescLink);
+    });
+  }
+
+  function renderPrepTimeline(practiceId) {
+    if (!el.prepTimelineBody) return;
+    el.prepTimelineBody.innerHTML = "";
+    (PREP_TIMELINES[practiceId] || []).forEach((row) => {
+      const tr = document.createElement("tr");
+      [
+        ["Время", row.time],
+        ["Что делать", row.action],
+        ["Сигнал приложения", row.signal]
+      ].forEach(([label, text]) => {
+        const td = document.createElement("td");
+        td.setAttribute("data-label", label);
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+      el.prepTimelineBody.appendChild(tr);
+    });
+  }
+
+  function setPrepTimelineVisible(visible, practiceId) {
+    if (el.prepInstruction) {
+      el.prepInstruction.hidden = !visible;
+      if (visible) el.prepInstruction.textContent = PREP_INSTRUCTION[practiceId] || PREP_INSTRUCTION.reset30;
+    }
+    if (el.prepAboutBlock) el.prepAboutBlock.hidden = !visible;
+    if (el.prepAbout && visible) el.prepAbout.textContent = PREP_ABOUT[practiceId] || "";
+    if (el.prepTimelineWrap) el.prepTimelineWrap.hidden = !visible;
+    if (visible) renderPrepTimeline(practiceId);
   }
 
   function hasSeenHowto(practiceId) {
@@ -660,10 +833,41 @@
     el.stressBeforeBtns.forEach((btn) => {
       btn.disabled = !ready;
     });
-    el.startWithoutRating.disabled = !ready;
+    if (prepView === "timeline") {
+      el.startWithoutRating.disabled = false;
+    } else if (currentPracticeId === "draft15") {
+      el.startWithoutRating.disabled = !ready;
+    } else {
+      el.startWithoutRating.disabled = false;
+    }
   }
 
-  function openOverlay(practiceId) {
+  function showDraftForm() {
+    prepView = "draft-form";
+    setPrepTimelineVisible(false, "draft15");
+    el.draftTaskBlock.hidden = false;
+    if (el.practiceHowto) el.practiceHowto.hidden = false;
+    fillPracticeHowto("draft15", false);
+    el.startWithoutRating.textContent = "Старт";
+    updateDraftPreButtons();
+  }
+
+  function showPrepScreen(practiceId) {
+    prepView = "timeline";
+    prepReturnToTimeline = practiceId === "draft15";
+    setPrepTimelineVisible(true, practiceId);
+    el.draftTaskBlock.hidden = true;
+    if (el.practiceHowto) {
+      el.practiceHowto.hidden = true;
+      el.practiceHowto.open = false;
+    }
+    el.startWithoutRating.textContent = "Начать практику";
+    el.startWithoutRating.disabled = false;
+  }
+
+  function openOverlay(practiceId, options) {
+    options = options || {};
+    const forcePrep = options.forcePrep === true;
     currentPracticeId = practiceId;
     stressBefore = null;
     microTaskText = "";
@@ -673,12 +877,12 @@
     playedSounds.clear();
     isPaused = false;
     pausedAccum = 0;
+    prepReturnToTimeline = false;
 
     const p = PRACTICES[practiceId];
     el.preTitle.textContent = p.title;
     el.preSub.textContent = p.subtitle;
     el.microTask.value = "";
-    el.draftTaskBlock.hidden = practiceId !== "draft15";
     el.durationBtns.forEach((b) => {
       const sel = Number(b.dataset.sec) === draftDurationSec;
       b.classList.toggle("selected", sel);
@@ -689,18 +893,29 @@
       b.disabled = true;
     });
 
-    const firstHowto = !hasSeenHowto(practiceId);
-    const showPre = practiceId === "draft15" || firstHowto;
-    el.startWithoutRating.disabled = practiceId === "draft15";
-    el.startWithoutRating.textContent = firstHowto && practiceId !== "draft15" ? "Начать" : "Старт";
-    fillPracticeHowto(practiceId, firstHowto && practiceId !== "draft15");
+    const flags = getMainPageSettings().practices[practiceId] || DEFAULT_MAIN_PAGE_SETTINGS.practices[practiceId];
+    const showPrep = forcePrep || !!(flags && flags.showPrep);
 
-    el.phasePre.hidden = !showPre;
     el.phaseRun.hidden = true;
     el.phaseComplete.hidden = true;
     el.overlay.hidden = false;
     document.body.style.overflow = "hidden";
-    if (!showPre) startRun();
+
+    if (showPrep) {
+      el.phasePre.hidden = false;
+      showPrepScreen(practiceId);
+      return;
+    }
+
+    if (practiceId === "draft15") {
+      el.phasePre.hidden = false;
+      showDraftForm();
+      prepReturnToTimeline = false;
+      return;
+    }
+
+    el.phasePre.hidden = true;
+    startRun();
   }
 
   function closeOverlayCleanup() {
@@ -713,6 +928,8 @@
     el.overlay.hidden = true;
     document.body.style.overflow = "";
     currentPracticeId = null;
+    prepView = "none";
+    prepReturnToTimeline = false;
   }
 
   function formatTimer(sec) {
@@ -875,6 +1092,10 @@
   }
 
   function beginWithoutRating() {
+    if (currentPracticeId === "draft15" && prepView === "timeline") {
+      showDraftForm();
+      return;
+    }
     unlockAudio();
     stressBefore = null;
     if (currentPracticeId) markHowtoSeen(currentPracticeId);
@@ -930,11 +1151,40 @@
   }
 
   document.querySelectorAll(".card").forEach((card) => {
-    card.addEventListener("click", () => {
+    const startFromCard = () => {
       unlockAudio();
       openOverlay(card.dataset.practice);
+    };
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".card-desc-link")) return;
+      startFromCard();
+    });
+    card.addEventListener("keydown", (e) => {
+      if (e.target.closest(".card-desc-link")) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        startFromCard();
+      }
     });
   });
+
+  document.querySelectorAll(".card-desc-link").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      unlockAudio();
+      openOverlay(btn.dataset.practice, { forcePrep: true });
+    });
+  });
+
+  if (el.btnPrepBack) {
+    el.btnPrepBack.addEventListener("click", () => {
+      if (currentPracticeId === "draft15" && prepView === "draft-form" && prepReturnToTimeline) {
+        showPrepScreen("draft15");
+        return;
+      }
+      closeOverlayCleanup();
+    });
+  }
 
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -1015,18 +1265,80 @@
   }
 
   function openAboutModal() {
+    if (isAboutOpen()) {
+      switchTab(lastMainTab);
+      return;
+    }
+    if (el.modalSettings) el.modalSettings.hidden = true;
+    if (el.viewIntro) el.viewIntro.hidden = true;
+    showMainViews(lastMainTab);
     switchAboutTab("method");
     el.modalAbout.hidden = false;
     document.body.style.overflow = "hidden";
   }
 
   function closeAboutModal() {
-    el.modalAbout.hidden = true;
-    if (el.overlay.hidden) document.body.style.overflow = "";
+    switchTab(lastMainTab);
+  }
+
+  function renderSettingsForm() {
+    if (!el.settingsPractices) return;
+    const settings = getMainPageSettings();
+    el.settingsPractices.innerHTML = "";
+    ["reset30", "pause90", "draft15"].forEach((id) => {
+      const flags = settings.practices[id];
+      const block = document.createElement("section");
+      block.className = "settings-practice";
+      const title = document.createElement("h3");
+      title.textContent = PRACTICE_LABELS[id];
+      block.appendChild(title);
+
+      const addToggle = (key, label) => {
+        const lab = document.createElement("label");
+        lab.className = "toggle";
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = !!flags[key];
+        input.setAttribute("data-practice", id);
+        input.setAttribute("data-flag", key);
+        input.addEventListener("change", () => {
+          const next = getMainPageSettings();
+          next.practices[id][key] = input.checked;
+          saveMainPageSettings(next);
+          applyDescLinkVisibility();
+        });
+        const span = document.createElement("span");
+        span.textContent = label;
+        lab.appendChild(input);
+        lab.appendChild(span);
+        block.appendChild(lab);
+      };
+
+      addToggle("showDescLink", "Показывать ссылку «Описание практики» на карточке");
+      addToggle("showPrep", "Показывать подготовку перед запуском");
+      el.settingsPractices.appendChild(block);
+    });
+  }
+
+  function openSettingsModal() {
+    if (isSettingsOpen()) {
+      switchTab(lastMainTab);
+      return;
+    }
+    if (el.modalAbout) el.modalAbout.hidden = true;
+    if (el.viewIntro) el.viewIntro.hidden = true;
+    showMainViews(lastMainTab);
+    renderSettingsForm();
+    if (el.modalSettings) el.modalSettings.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeSettingsModal() {
+    switchTab(lastMainTab);
   }
 
   el.btnGuide.addEventListener("click", showIntro);
-  el.btnIntroContinue.addEventListener("click", goToExercisesFromIntro);
+  if (el.btnIntroContinue) el.btnIntroContinue.addEventListener("click", goToExercisesFromIntro);
 
   document.addEventListener("visibilitychange", async () => {
     if (document.visibilityState === "visible" && tickTimer && !el.phaseRun.hidden) {
@@ -1043,11 +1355,14 @@
     const reload = () => {
       setTimeout(() => window.location.reload(), 600);
     };
+    const isObsoleteSomaResetCache = (name) => {
+      if (name === CURRENT_CACHE_NAME) return false;
+      if (LEGACY_CACHE_NAMES.indexOf(name) !== -1) return true;
+      return name.indexOf("somareset-v") === 0;
+    };
     const clearCaches = "caches" in window
       ? caches.keys().then((keys) =>
-          Promise.all(
-            keys.filter((k) => k.startsWith("somaenergy-") || k.startsWith("somareset-")).map((k) => caches.delete(k))
-          )
+          Promise.all(keys.filter(isObsoleteSomaResetCache).map((k) => caches.delete(k)))
         )
       : Promise.resolve();
     const updateWorker = "serviceWorker" in navigator
@@ -1068,6 +1383,10 @@
   el.modalClose.addEventListener("click", closeAboutModal);
   el.modalBackdrop.addEventListener("click", closeAboutModal);
 
+  if (el.btnSettings) el.btnSettings.addEventListener("click", openSettingsModal);
+  if (el.settingsClose) el.settingsClose.addEventListener("click", closeSettingsModal);
+  if (el.settingsBackdrop) el.settingsBackdrop.addEventListener("click", closeSettingsModal);
+
   el.aboutTabs.forEach((btn) => {
     btn.addEventListener("click", () => switchAboutTab(btn.dataset.aboutTab));
   });
@@ -1078,6 +1397,7 @@
   const savedDur = Number(storageGet(DRAFT_DURATION_KEY));
   if (DRAFT_ALLOWED.includes(savedDur)) draftDurationSec = savedDur;
   switchTab("now");
+  applyDescLinkVisibility();
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {

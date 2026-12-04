@@ -1,4 +1,13 @@
-const CACHE_NAME = "somareset-v2.1";
+const CACHE_NAME = "somareset-v2.3";
+const LEGACY_CACHE_NAMES = [
+  "somaenergy-v1.4",
+  "somaenergy-v1.5",
+  "somaenergy-mvp-v1.7",
+  "somaenergy-mvp-v1.8",
+  "somareset-v2.0",
+  "somareset-v2.1",
+  "somareset-v2.2"
+];
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,6 +17,12 @@ const ASSETS = [
   "./icons/icon-192.png",
   "./icons/icon-512.png"
 ];
+
+function isObsoleteSomaResetCache(name) {
+  if (name === CACHE_NAME) return false;
+  if (LEGACY_CACHE_NAMES.indexOf(name) !== -1) return true;
+  return name.indexOf("somareset-v") === 0;
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -19,7 +34,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter(isObsoleteSomaResetCache).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
