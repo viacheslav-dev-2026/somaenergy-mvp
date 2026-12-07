@@ -7,8 +7,8 @@
     reset30: "somareset_seen_reset30",
     pause90: "somareset_seen_pause90"
   };
-  const SETTINGS_KEY = "soma_settings_main_page";
-  const CURRENT_CACHE_NAME = "somareset-v2.6";
+  const RATING_MODE_KEY = "somareset_rating_mode";
+  const CURRENT_CACHE_NAME = "somareset-v2.7.1";
   const LEGACY_CACHE_NAMES = [
     "somaenergy-v1.4",
     "somaenergy-v1.5",
@@ -19,16 +19,10 @@
     "somareset-v2.2",
     "somareset-v2.3",
     "somareset-v2.4",
-    "somareset-v2.5"
+    "somareset-v2.5",
+    "somareset-v2.6",
+    "somareset-v2.7"
   ];
-  const DEFAULT_MAIN_PAGE_SETTINGS = {
-    version: 1,
-    practices: {
-      reset30: { showDescLink: true, showPrep: true },
-      pause90: { showDescLink: true, showPrep: true },
-      draft15: { showDescLink: true, showPrep: false }
-    }
-  };
   const PREP_INSTRUCTION = {
     reset30:
       "Ознакомься с шагами сейчас. Во время практики можешь ориентироваться на звуковые сигналы — экран можно не смотреть.",
@@ -194,9 +188,12 @@
     draftTaskBlock: document.getElementById("draft-task-block"),
     microTask: document.getElementById("micro-task"),
     durationBtns: document.querySelectorAll("#duration-row .duration-btn"),
+    stressBeforeLabel: document.getElementById("stress-before-label"),
+    stressBeforeRow: document.getElementById("stress-before-row"),
     stressBeforeBtns: document.querySelectorAll("#stress-before-row .stress-btn"),
     startWithoutRating: document.getElementById("start-without-rating"),
     btnPrepBack: document.getElementById("btn-prep-back"),
+    prepActions: document.getElementById("prep-actions"),
     prepInstruction: document.getElementById("prep-instruction"),
     prepAboutBlock: document.getElementById("prep-about-block"),
     prepAbout: document.getElementById("prep-about"),
@@ -206,7 +203,6 @@
     modalSettings: document.getElementById("modal-settings"),
     settingsBackdrop: document.getElementById("settings-backdrop"),
     settingsClose: document.getElementById("settings-close"),
-    settingsPractices: document.getElementById("settings-practices"),
     runTitle: document.getElementById("run-title"),
     timerDisplay: document.getElementById("timer-display"),
     breathCircle: document.getElementById("breath-circle"),
@@ -219,6 +215,8 @@
     overlayStopRun: document.getElementById("overlay-stop-run"),
     overlayStopTop: document.getElementById("overlay-stop-top"),
     completeTitle: document.getElementById("complete-title"),
+    stressAfterLabel: document.getElementById("stress-after-label"),
+    stressAfterRow: document.getElementById("stress-after-row"),
     stressAfterBtns: document.querySelectorAll("#stress-after-row .stress-btn"),
     sessionNote: document.getElementById("session-note"),
     btnSaveSession: document.getElementById("btn-save-session"),
@@ -551,6 +549,40 @@
     }
   }
 
+  function getRatingMode() {
+    const value = storageGet(RATING_MODE_KEY);
+    if (value === "before_after" || value === "after_only" || value === "none") return value;
+    return "after_only";
+  }
+
+  function setRatingMode(mode) {
+    if (mode !== "before_after" && mode !== "after_only" && mode !== "none") return;
+    storageSet(RATING_MODE_KEY, mode);
+  }
+
+  function applyStartRatingUi() {
+    const showBefore = getRatingMode() === "before_after";
+    if (el.stressBeforeLabel) el.stressBeforeLabel.hidden = !showBefore;
+    if (el.stressBeforeRow) el.stressBeforeRow.hidden = !showBefore;
+    el.stressBeforeBtns.forEach((btn) => {
+      if (!showBefore) {
+        btn.disabled = true;
+        return;
+      }
+      if (currentPracticeId === "draft15" && prepView !== "timeline") {
+        btn.disabled = !draftPreReady();
+      } else {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  function applyCompleteRatingUi() {
+    const showScale = getRatingMode() !== "none";
+    if (el.stressAfterLabel) el.stressAfterLabel.hidden = !showScale;
+    if (el.stressAfterRow) el.stressAfterRow.hidden = !showScale;
+  }
+
   function storageSet(key, value) {
     try {
       localStorage.setItem(key, value);
@@ -695,47 +727,6 @@
     switchTab("now");
   }
 
-  function cloneDefaults() {
-    return JSON.parse(JSON.stringify(DEFAULT_MAIN_PAGE_SETTINGS));
-  }
-
-  function normalizePracticeFlags(raw, defaults) {
-    const src = raw && typeof raw === "object" ? raw : {};
-    return {
-      showDescLink: typeof src.showDescLink === "boolean" ? src.showDescLink : defaults.showDescLink,
-      showPrep: typeof src.showPrep === "boolean" ? src.showPrep : defaults.showPrep
-    };
-  }
-
-  function getMainPageSettings() {
-    const defaults = cloneDefaults();
-    try {
-      const raw = storageGet(SETTINGS_KEY);
-      if (!raw) return defaults;
-      const parsed = JSON.parse(raw);
-      const fromPractices = parsed && parsed.practices && typeof parsed.practices === "object" ? parsed.practices : parsed;
-      defaults.practices.reset30 = normalizePracticeFlags(fromPractices && fromPractices.reset30, DEFAULT_MAIN_PAGE_SETTINGS.practices.reset30);
-      defaults.practices.pause90 = normalizePracticeFlags(fromPractices && fromPractices.pause90, DEFAULT_MAIN_PAGE_SETTINGS.practices.pause90);
-      defaults.practices.draft15 = normalizePracticeFlags(fromPractices && fromPractices.draft15, DEFAULT_MAIN_PAGE_SETTINGS.practices.draft15);
-      return defaults;
-    } catch {
-      return cloneDefaults();
-    }
-  }
-
-  function saveMainPageSettings(settings) {
-    storageSet(SETTINGS_KEY, JSON.stringify(settings));
-  }
-
-  function applyDescLinkVisibility() {
-    const settings = getMainPageSettings();
-    document.querySelectorAll(".card-desc-link").forEach((btn) => {
-      const id = btn.dataset.practice;
-      const flags = settings.practices[id];
-      btn.hidden = !(flags && flags.showDescLink);
-    });
-  }
-
   function renderPrepTimeline(practiceId) {
     if (!el.prepTimelineBody) return;
     el.prepTimelineBody.innerHTML = "";
@@ -837,17 +828,21 @@
     return el.microTask.value.trim().length >= 3;
   }
 
+  function setPreActionButtons(showBack, showStart, startLabel) {
+    if (el.prepActions) el.prepActions.hidden = !showBack && !showStart;
+    if (el.btnPrepBack) el.btnPrepBack.hidden = !showBack;
+    if (el.startWithoutRating) {
+      el.startWithoutRating.hidden = !showStart;
+      el.startWithoutRating.disabled = false;
+      if (startLabel) el.startWithoutRating.textContent = startLabel;
+    }
+  }
+
   function updateDraftPreButtons() {
-    const ready = draftPreReady();
-    el.stressBeforeBtns.forEach((btn) => {
-      btn.disabled = !ready;
-    });
-    if (prepView === "timeline") {
-      el.startWithoutRating.disabled = false;
-    } else if (currentPracticeId === "draft15") {
-      el.startWithoutRating.disabled = !ready;
-    } else {
-      el.startWithoutRating.disabled = false;
+    applyStartRatingUi();
+    if (el.startWithoutRating) {
+      el.startWithoutRating.hidden = false;
+      el.startWithoutRating.disabled = currentPracticeId === "draft15" && !draftPreReady();
     }
   }
 
@@ -857,26 +852,23 @@
     el.draftTaskBlock.hidden = false;
     if (el.practiceHowto) el.practiceHowto.hidden = false;
     fillPracticeHowto("draft15", false);
-    el.startWithoutRating.textContent = "Старт";
+    setPreActionButtons(true, true, "Старт");
     updateDraftPreButtons();
   }
 
-  function showPrepScreen(practiceId) {
-    prepView = "timeline";
-    prepReturnToTimeline = practiceId === "draft15";
-    setPrepTimelineVisible(true, practiceId);
+  function showRatingBefore(practiceId) {
+    prepView = "rating";
+    setPrepTimelineVisible(false, practiceId);
     el.draftTaskBlock.hidden = true;
     if (el.practiceHowto) {
       el.practiceHowto.hidden = true;
       el.practiceHowto.open = false;
     }
-    el.startWithoutRating.textContent = "Начать практику";
-    el.startWithoutRating.disabled = false;
+    setPreActionButtons(true, true, "Начать практику");
+    applyStartRatingUi();
   }
 
-  function openOverlay(practiceId, options) {
-    options = options || {};
-    const forcePrep = options.forcePrep === true;
+  function prepareOverlay(practiceId) {
     currentPracticeId = practiceId;
     stressBefore = null;
     microTaskText = "";
@@ -902,24 +894,38 @@
       b.disabled = true;
     });
 
-    const flags = getMainPageSettings().practices[practiceId] || DEFAULT_MAIN_PAGE_SETTINGS.practices[practiceId];
-    const showPrep = forcePrep || !!(flags && flags.showPrep);
-
     el.phaseRun.hidden = true;
     el.phaseComplete.hidden = true;
     el.overlay.hidden = false;
     document.body.style.overflow = "hidden";
+  }
 
-    if (showPrep) {
-      el.phasePre.hidden = false;
-      showPrepScreen(practiceId);
+  function openDescription(practiceId) {
+    prepareOverlay(practiceId);
+    prepView = "describe";
+    el.phasePre.hidden = false;
+    setPrepTimelineVisible(true, practiceId);
+    el.draftTaskBlock.hidden = true;
+    if (el.practiceHowto) {
+      el.practiceHowto.hidden = false;
+      fillPracticeHowto(practiceId, false);
+    }
+    if (el.stressBeforeLabel) el.stressBeforeLabel.hidden = true;
+    if (el.stressBeforeRow) el.stressBeforeRow.hidden = true;
+    setPreActionButtons(true, false);
+  }
+
+  function openOverlay(practiceId) {
+    prepareOverlay(practiceId);
+    el.phasePre.hidden = false;
+
+    if (practiceId === "draft15") {
+      showDraftForm();
       return;
     }
 
-    if (practiceId === "draft15") {
-      el.phasePre.hidden = false;
-      showDraftForm();
-      prepReturnToTimeline = false;
+    if (getRatingMode() === "before_after") {
+      showRatingBefore(practiceId);
       return;
     }
 
@@ -1030,6 +1036,7 @@
     el.stressAfterBtns.forEach((b) => b.classList.remove("selected"));
     el.sessionNote.value = "";
     stressAfter = null;
+    applyCompleteRatingUi();
     el.btnSaveSession.disabled = false;
     if (el.completeHowtoBody) {
       el.completeHowtoBody.hidden = true;
@@ -1095,16 +1102,13 @@
   }
 
   function beginWithStress(value) {
+    if (currentPracticeId === "draft15" && !draftPreReady()) return;
     unlockAudio();
     stressBefore = value;
     startRun();
   }
 
   function beginWithoutRating() {
-    if (currentPracticeId === "draft15" && prepView === "timeline") {
-      showDraftForm();
-      return;
-    }
     unlockAudio();
     stressBefore = null;
     if (currentPracticeId) markHowtoSeen(currentPracticeId);
@@ -1181,16 +1185,12 @@
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       unlockAudio();
-      openOverlay(btn.dataset.practice, { forcePrep: true });
+      openDescription(btn.dataset.practice);
     });
   });
 
   if (el.btnPrepBack) {
     el.btnPrepBack.addEventListener("click", () => {
-      if (currentPracticeId === "draft15" && prepView === "draft-form" && prepReturnToTimeline) {
-        showPrepScreen("draft15");
-        return;
-      }
       closeOverlayCleanup();
     });
   }
@@ -1291,43 +1291,15 @@
     switchTab(lastMainTab);
   }
 
-  function renderSettingsForm() {
-    if (!el.settingsPractices) return;
-    const settings = getMainPageSettings();
-    el.settingsPractices.innerHTML = "";
-    ["reset30", "pause90", "draft15"].forEach((id) => {
-      const flags = settings.practices[id];
-      const block = document.createElement("section");
-      block.className = "settings-practice";
-      const title = document.createElement("h3");
-      title.textContent = PRACTICE_LABELS[id];
-      block.appendChild(title);
-
-      const addToggle = (key, label) => {
-        const lab = document.createElement("label");
-        lab.className = "toggle";
-        const input = document.createElement("input");
-        input.type = "checkbox";
-        input.checked = !!flags[key];
-        input.setAttribute("data-practice", id);
-        input.setAttribute("data-flag", key);
-        input.addEventListener("change", () => {
-          const next = getMainPageSettings();
-          next.practices[id][key] = input.checked;
-          saveMainPageSettings(next);
-          applyDescLinkVisibility();
-        });
-        const span = document.createElement("span");
-        span.textContent = label;
-        lab.appendChild(input);
-        lab.appendChild(span);
-        block.appendChild(lab);
-      };
-
-      addToggle("showDescLink", "Показывать ссылку «Описание практики» на карточке");
-      addToggle("showPrep", "Показывать подготовку перед запуском");
-      el.settingsPractices.appendChild(block);
+  function syncRatingModeInputs() {
+    const mode = getRatingMode();
+    document.querySelectorAll('input[name="rating-mode"]').forEach((input) => {
+      input.checked = input.value === mode;
     });
+  }
+
+  function renderSettingsForm() {
+    syncRatingModeInputs();
   }
 
   function openSettingsModal() {
@@ -1397,6 +1369,11 @@
   if (el.btnSettings) el.btnSettings.addEventListener("click", openSettingsModal);
   if (el.settingsClose) el.settingsClose.addEventListener("click", closeSettingsModal);
   if (el.settingsBackdrop) el.settingsBackdrop.addEventListener("click", closeSettingsModal);
+  document.querySelectorAll('input[name="rating-mode"]').forEach((input) => {
+    input.addEventListener("change", () => {
+      if (input.checked) setRatingMode(input.value);
+    });
+  });
 
   el.aboutTabs.forEach((btn) => {
     btn.addEventListener("click", () => switchAboutTab(btn.dataset.aboutTab));
@@ -1408,7 +1385,7 @@
   const savedDur = Number(storageGet(DRAFT_DURATION_KEY));
   if (DRAFT_ALLOWED.includes(savedDur)) draftDurationSec = savedDur;
   switchTab("now");
-  applyDescLinkVisibility();
+  syncRatingModeInputs();
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {

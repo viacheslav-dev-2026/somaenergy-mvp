@@ -144,7 +144,7 @@
           <div class="practice-howto-body" id="practice-howto-body"></div>
         </details>
 
-        <p class="stress-label" hidden>Напряжение сейчас:</p>
+        <p class="stress-label" id="stress-before-label" hidden>Напряжение сейчас:</p>
         <div class="stress-row" id="stress-before-row" hidden>
           <button type="button" class="stress-btn" data-stress="1">1</button>
           <button type="button" class="stress-btn" data-stress="2">2</button>
@@ -152,7 +152,7 @@
           <button type="button" class="stress-btn" data-stress="4">4</button>
           <button type="button" class="stress-btn" data-stress="5">5</button>
         </div>
-        <div class="prep-actions">
+        <div class="prep-actions" id="prep-actions">
           <button type="button" class="btn-secondary" id="btn-prep-back">Назад</button>
           <button type="button" class="btn-secondary" id="start-without-rating">Начать практику</button>
         </div>
@@ -183,7 +183,7 @@
 
       <section id="phase-complete" class="phase" hidden>
         <h2 class="complete-title" id="complete-title">Готово. Как сейчас?</h2>
-        <p class="stress-label">Напряжение сейчас (необязательно):</p>
+        <p class="stress-label" id="stress-after-label">Напряжение сейчас (необязательно):</p>
         <div class="stress-row" id="stress-after-row">
           <button type="button" class="stress-btn after" data-stress="1">1</button>
           <button type="button" class="stress-btn after" data-stress="2">2</button>
@@ -235,7 +235,7 @@
             <p class="tester-contact">Связь с разработчиком (Telegram): <a href="https://t.me/ViacheslavTa" target="_blank" rel="noopener noreferrer" style="color: var(--accent); font-weight: 600; text-decoration: underline;">@ViacheslavTa</a></p>
           </div>
           <div class="version-update-row">
-            <p class="version">Версия: v2.6-mvp.</p>
+            <p class="version">Версия: v2.7.1-mvp.</p>
             <button type="button" id="btn-check-update" class="btn-secondary btn-check-update">🔄 Проверить обновления</button>
             <span id="update-status" class="update-status" aria-live="polite"></span>
           </div>
@@ -405,8 +405,21 @@
     <div class="modal-panel settings-panel">
       <button type="button" class="modal-close-x" id="settings-close" aria-label="Закрыть">✕</button>
       <h2 id="settings-heading" class="settings-title">Настройки</h2>
-      <p class="settings-intro">Для каждой практики можно отдельно решить, показывать ли ссылку «Описание практики» на карточке и открывать ли экран подготовки перед запуском.</p>
-      <div id="settings-practices"></div>
+      <section class="settings-practice" id="settings-rating">
+        <h3>Режим оценки</h3>
+        <label class="toggle">
+          <input type="radio" name="rating-mode" value="before_after">
+          <span>До и после</span>
+        </label>
+        <label class="toggle">
+          <input type="radio" name="rating-mode" value="after_only" checked>
+          <span>Только после</span>
+        </label>
+        <label class="toggle">
+          <input type="radio" name="rating-mode" value="none">
+          <span>Без оценки</span>
+        </label>
+      </section>
     </div>
   </div>
 
