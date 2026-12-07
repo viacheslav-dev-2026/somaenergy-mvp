@@ -15,34 +15,9 @@
     <header class="header">
       <span class="logo">SomaReset</span>
       <div class="header-actions">
-        <button type="button" class="guide-btn" id="btn-guide" aria-label="Гид">📖 Гид</button>
         <button type="button" class="icon-btn" id="btn-about" aria-label="О приложении">ⓘ</button>
-        <button type="button" class="icon-btn" id="btn-settings" aria-label="Настройки">⚙️</button>
       </div>
     </header>
-
-    <main id="view-intro" class="view" hidden>
-      <h1 class="intro-title">Гид</h1>
-      <p class="intro-lead">SomaReset помогает за минуту сбросить зажим за столом, разгрузить взгляд и сдвинуть задачу с места. Это короткая саморегуляция, а не лечение и не замена врачу.</p>
-
-      <section class="intro-block">
-        <h2>Три практики</h2>
-        <ul class="intro-practices">
-          <li><strong>Сброс зажима</strong> — сразу после напряжённого звонка, письма или конфликта.</li>
-          <li><strong>Разгрузка фокуса</strong> — когда глаза устали от экрана и в голове каша.</li>
-          <li><strong>Сдвинуть с мёртвой точки</strong> — когда есть задача, но ты застрял перед стартом.</li>
-        </ul>
-      </section>
-
-      <section class="intro-block">
-        <h2>Безоценочность</h2>
-        <p>Не оценивай, «получилось» ли. Заметил зажим — отпусти. Ничего не почувствовал — тоже нормально: просто дойди до финального звука.</p>
-      </section>
-
-      <div class="intro-cta">
-        <button type="button" class="btn-primary" id="btn-intro-continue">К практикам →</button>
-      </div>
-    </main>
 
     <main id="view-now" class="view">
       <p class="datetime" id="datetime" aria-live="polite"></p>
@@ -93,11 +68,47 @@
       </p>
     </main>
 
-    <nav class="bottom-nav" aria-label="Основная навигация">
-      <button type="button" class="nav-item nav-active" data-tab="now">Сейчас</button>
-      <button type="button" class="nav-item" data-tab="dynamics">Динамика</button>
-    </nav>
+    <main id="view-settings" class="view" hidden>
+      <h1 class="settings-title" id="settings-heading">Настройки</h1>
+      <section class="settings-practice" id="settings-rating">
+        <h3>Режим оценки</h3>
+        <label class="toggle">
+          <input type="radio" name="rating-mode" value="before_after">
+          <span>До и после</span>
+        </label>
+        <label class="toggle">
+          <input type="radio" name="rating-mode" value="after_only" checked>
+          <span>Только после</span>
+        </label>
+        <label class="toggle">
+          <input type="radio" name="rating-mode" value="none">
+          <span>Без оценки</span>
+        </label>
+      </section>
+      <section class="settings-practice">
+        <h3>О приложении</h3>
+        <p>SomaReset — короткие практики за столом: сбросить зажим, разгрузить взгляд и сдвинуть задачу с места. Все данные хранятся только на твоем устройстве (в localStorage). Никаких аккаунтов, серверов и скрытых трекеров.</p>
+      </section>
+      <div class="version-update-row">
+        <p class="version">Версия: v2.7.2-mvp.</p>
+        <button type="button" id="btn-check-update" class="btn-secondary btn-check-update">🔄 Проверить обновления</button>
+        <span id="update-status" class="update-status" aria-live="polite"></span>
+      </div>
+      <div class="settings-feedback">
+        <p>Обратная связь:</p>
+        <p>1. Понятно ли с первого раза, куда нажимать и что делать по звуковым сигналам?</p>
+        <p>2. Чего не хватило или что показалось лишним / раздражающим?</p>
+        <p>Telegram: <a href="https://t.me/ViacheslavTa" target="_blank" rel="noopener noreferrer">@ViacheslavTa</a></p>
+      </div>
+    </main>
+
   </div>
+
+  <nav class="bottom-nav" aria-label="Основная навигация">
+    <button type="button" class="nav-item nav-active" data-tab="now">Сейчас</button>
+    <button type="button" class="nav-item" data-tab="dynamics">Динамика</button>
+    <button type="button" class="nav-item" data-tab="settings">⚙️ Настройки</button>
+  </nav>
 
   <div id="overlay" class="overlay" hidden>
     <div class="overlay-inner">
@@ -221,24 +232,8 @@
           <p>Астрологии, прогнозов, &quot;волшебных таблеток&quot;. Это не психотерапия и не замена врачу.</p>
           <h3>Анти-гуру подход</h3>
           <p>Ты сам управляешь своим состоянием без внешних коучей. Никаких обещаний &quot;успешного успеха за 3 дня&quot;. Восстановление нервной системы не терпит спешки.</p>
-          <h3>Приватность</h3>
-          <p>Все данные хранятся исключительно на твоем устройстве (в localStorage). Никаких аккаунтов, серверов и скрытых трекеров.</p>
           <h3>Медицинский дисклеймер</h3>
           <p>Приложение помогает снизить моментное напряжение, но не лечит профессиональное выгорание. При клинических симптомах — панических атаках, бессоннице дольше двух недель, стойкой апатии — обязательно обратись к врачу.</p>
-          <div class="tester-feedback">
-            <h3>Помоги улучшить прототип приложения</h3>
-            <p>Буду благодарен за честную обратную связь по 2 вопросам:</p>
-            <ol>
-              <li>Понятно ли с первого раза, куда нажимать и что делать по звуковым сигналам?</li>
-              <li>Чего не хватило или что показалось лишним / раздражающим?</li>
-            </ol>
-            <p class="tester-contact">Связь с разработчиком (Telegram): <a href="https://t.me/ViacheslavTa" target="_blank" rel="noopener noreferrer" style="color: var(--accent); font-weight: 600; text-decoration: underline;">@ViacheslavTa</a></p>
-          </div>
-          <div class="version-update-row">
-            <p class="version">Версия: v2.7.1-mvp.</p>
-            <button type="button" id="btn-check-update" class="btn-secondary btn-check-update">🔄 Проверить обновления</button>
-            <span id="update-status" class="update-status" aria-live="polite"></span>
-          </div>
         </div>
 
         <div class="about-panel" id="panel-map" role="tabpanel" aria-labelledby="tab-map" hidden>
@@ -397,29 +392,6 @@
           </ol>
         </div>
       </div>
-    </div>
-  </div>
-
-  <div id="modal-settings" class="modal" hidden role="dialog" aria-labelledby="settings-heading">
-    <div class="modal-backdrop" id="settings-backdrop"></div>
-    <div class="modal-panel settings-panel">
-      <button type="button" class="modal-close-x" id="settings-close" aria-label="Закрыть">✕</button>
-      <h2 id="settings-heading" class="settings-title">Настройки</h2>
-      <section class="settings-practice" id="settings-rating">
-        <h3>Режим оценки</h3>
-        <label class="toggle">
-          <input type="radio" name="rating-mode" value="before_after">
-          <span>До и после</span>
-        </label>
-        <label class="toggle">
-          <input type="radio" name="rating-mode" value="after_only" checked>
-          <span>Только после</span>
-        </label>
-        <label class="toggle">
-          <input type="radio" name="rating-mode" value="none">
-          <span>Без оценки</span>
-        </label>
-      </section>
     </div>
   </div>
 

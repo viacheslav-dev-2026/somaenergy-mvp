@@ -8,7 +8,7 @@
     pause90: "somareset_seen_pause90"
   };
   const RATING_MODE_KEY = "somareset_rating_mode";
-  const CURRENT_CACHE_NAME = "somareset-v2.7.1";
+  const CURRENT_CACHE_NAME = "somareset-v2.7.2";
   const LEGACY_CACHE_NAMES = [
     "somaenergy-v1.4",
     "somaenergy-v1.5",
@@ -21,7 +21,8 @@
     "somareset-v2.4",
     "somareset-v2.5",
     "somareset-v2.6",
-    "somareset-v2.7"
+    "somareset-v2.7",
+    "somareset-v2.7.1"
   ];
   const PREP_INSTRUCTION = {
     reset30:
@@ -167,12 +168,10 @@
 
   const el = {
     datetime: document.getElementById("datetime"),
-    viewIntro: document.getElementById("view-intro"),
     viewNow: document.getElementById("view-now"),
     viewDynamics: document.getElementById("view-dynamics"),
+    viewSettings: document.getElementById("view-settings"),
     bottomNav: document.querySelector(".bottom-nav"),
-    btnGuide: document.getElementById("btn-guide"),
-    btnIntroContinue: document.getElementById("btn-intro-continue"),
     practiceHowto: document.getElementById("practice-howto"),
     practiceHowtoBody: document.getElementById("practice-howto-body"),
     summaryWeek: document.getElementById("summary-week"),
@@ -199,10 +198,6 @@
     prepAbout: document.getElementById("prep-about"),
     prepTimelineWrap: document.getElementById("prep-timeline-wrap"),
     prepTimelineBody: document.getElementById("prep-timeline-body"),
-    btnSettings: document.getElementById("btn-settings"),
-    modalSettings: document.getElementById("modal-settings"),
-    settingsBackdrop: document.getElementById("settings-backdrop"),
-    settingsClose: document.getElementById("settings-close"),
     runTitle: document.getElementById("run-title"),
     timerDisplay: document.getElementById("timer-display"),
     breathCircle: document.getElementById("breath-circle"),
@@ -654,10 +649,11 @@
     });
   }
 
-  function setNavVisible(visible) {
+  function setNavVisible() {
     if (!el.bottomNav) return;
-    el.bottomNav.hidden = !visible;
-    document.body.classList.toggle("intro-open", !visible);
+    el.bottomNav.hidden = false;
+    el.bottomNav.removeAttribute("hidden");
+    document.body.classList.remove("intro-open");
   }
 
   function isOverlayOpen() {
@@ -668,63 +664,32 @@
     return !!(el.modalAbout && !el.modalAbout.hidden);
   }
 
-  function isSettingsOpen() {
-    return !!(el.modalSettings && !el.modalSettings.hidden);
-  }
-
-  function isIntroOpen() {
-    return !!(el.viewIntro && !el.viewIntro.hidden);
-  }
-
   function restoreBodyScroll() {
     const overlayOpen = el.overlay && !el.overlay.hidden;
-    if (!overlayOpen && !isAboutOpen() && !isSettingsOpen()) {
+    if (!overlayOpen && !isAboutOpen()) {
       document.body.style.overflow = "";
     }
   }
 
   function showMainViews(tab) {
-    const target = tab === "dynamics" ? "dynamics" : "now";
+    const target = tab === "dynamics" || tab === "settings" ? tab : "now";
     lastMainTab = target;
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.classList.toggle("nav-active", btn.dataset.tab === target);
     });
-    if (el.viewIntro) el.viewIntro.hidden = true;
     el.viewNow.hidden = target !== "now";
     el.viewDynamics.hidden = target !== "dynamics";
+    if (el.viewSettings) el.viewSettings.hidden = target !== "settings";
     setNavVisible(true);
     if (target === "dynamics") renderDynamics();
-  }
-
-  function showIntro() {
-    if (isOverlayOpen()) return;
-    if (isIntroOpen()) {
-      switchTab(lastMainTab);
-      return;
-    }
-    if (el.modalAbout) el.modalAbout.hidden = true;
-    if (el.modalSettings) el.modalSettings.hidden = true;
-    restoreBodyScroll();
-    document.querySelectorAll(".nav-item").forEach((btn) => {
-      btn.classList.remove("nav-active");
-    });
-    el.viewIntro.hidden = false;
-    el.viewNow.hidden = true;
-    el.viewDynamics.hidden = true;
-    setNavVisible(true);
-    window.scrollTo(0, 0);
+    if (target === "settings") syncRatingModeInputs();
   }
 
   function switchTab(tab) {
     if (isOverlayOpen()) closeOverlayCleanup();
     if (el.modalAbout) el.modalAbout.hidden = true;
-    if (el.modalSettings) el.modalSettings.hidden = true;
     showMainViews(tab);
     restoreBodyScroll();
-  }
-
-  function goToExercisesFromIntro() {
-    switchTab("now");
   }
 
   function renderPrepTimeline(practiceId) {
@@ -1268,8 +1233,14 @@
       const panel = el.aboutPanels[key];
       if (!panel) return;
       const active = key === tabId;
-      panel.hidden = !active;
       panel.classList.toggle("about-panel-active", active);
+      if (active) {
+        panel.removeAttribute("hidden");
+        panel.hidden = false;
+      } else {
+        panel.hidden = true;
+        panel.setAttribute("hidden", "");
+      }
     });
   }
 
@@ -1279,16 +1250,14 @@
       switchTab(lastMainTab);
       return;
     }
-    if (el.modalSettings) el.modalSettings.hidden = true;
-    if (el.viewIntro) el.viewIntro.hidden = true;
-    showMainViews(lastMainTab);
     switchAboutTab("method");
     el.modalAbout.hidden = false;
     document.body.style.overflow = "hidden";
   }
 
   function closeAboutModal() {
-    switchTab(lastMainTab);
+    if (el.modalAbout) el.modalAbout.hidden = true;
+    restoreBodyScroll();
   }
 
   function syncRatingModeInputs() {
@@ -1297,31 +1266,6 @@
       input.checked = input.value === mode;
     });
   }
-
-  function renderSettingsForm() {
-    syncRatingModeInputs();
-  }
-
-  function openSettingsModal() {
-    if (isOverlayOpen()) return;
-    if (isSettingsOpen()) {
-      switchTab(lastMainTab);
-      return;
-    }
-    if (el.modalAbout) el.modalAbout.hidden = true;
-    if (el.viewIntro) el.viewIntro.hidden = true;
-    showMainViews(lastMainTab);
-    renderSettingsForm();
-    if (el.modalSettings) el.modalSettings.hidden = false;
-    document.body.style.overflow = "hidden";
-  }
-
-  function closeSettingsModal() {
-    switchTab(lastMainTab);
-  }
-
-  el.btnGuide.addEventListener("click", showIntro);
-  if (el.btnIntroContinue) el.btnIntroContinue.addEventListener("click", goToExercisesFromIntro);
 
   document.addEventListener("visibilitychange", async () => {
     if (document.visibilityState === "visible" && tickTimer && !el.phaseRun.hidden) {
@@ -1366,9 +1310,6 @@
   el.modalClose.addEventListener("click", closeAboutModal);
   el.modalBackdrop.addEventListener("click", closeAboutModal);
 
-  if (el.btnSettings) el.btnSettings.addEventListener("click", openSettingsModal);
-  if (el.settingsClose) el.settingsClose.addEventListener("click", closeSettingsModal);
-  if (el.settingsBackdrop) el.settingsBackdrop.addEventListener("click", closeSettingsModal);
   document.querySelectorAll('input[name="rating-mode"]').forEach((input) => {
     input.addEventListener("change", () => {
       if (input.checked) setRatingMode(input.value);
