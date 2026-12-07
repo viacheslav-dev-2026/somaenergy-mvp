@@ -1164,41 +1164,49 @@
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
-  el.stressBeforeBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (btn.disabled) return;
-      beginWithStress(Number(btn.dataset.stress));
-    });
-  });
-
-  el.startWithoutRating.addEventListener("click", () => {
-    if (el.startWithoutRating.disabled) return;
-    beginWithoutRating();
-  });
-
-  el.microTask.addEventListener("input", updateDraftPreButtons);
-
-  el.durationBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      draftDurationSec = Number(btn.dataset.sec);
-      storageSet(DRAFT_DURATION_KEY, String(draftDurationSec));
-      el.durationBtns.forEach((b) => {
-        const sel = b === btn;
-        b.classList.toggle("selected", sel);
-        b.setAttribute("aria-pressed", sel ? "true" : "false");
+  if (el.stressBeforeBtns) {
+    el.stressBeforeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        beginWithStress(Number(btn.dataset.stress));
       });
     });
-  });
+  }
 
-  el.stressAfterBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      stressAfter = Number(btn.dataset.stress);
-      el.stressAfterBtns.forEach((b) => b.classList.toggle("selected", b === btn));
-      el.btnSaveSession.disabled = false;
+  if (el.startWithoutRating) {
+    el.startWithoutRating.addEventListener("click", () => {
+      if (el.startWithoutRating.disabled) return;
+      beginWithoutRating();
     });
-  });
+  }
 
-  el.btnSaveSession.addEventListener("click", saveSession);
+  if (el.microTask) el.microTask.addEventListener("input", updateDraftPreButtons);
+
+  if (el.durationBtns) {
+    el.durationBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        draftDurationSec = Number(btn.dataset.sec);
+        storageSet(DRAFT_DURATION_KEY, String(draftDurationSec));
+        el.durationBtns.forEach((b) => {
+          const sel = b === btn;
+          b.classList.toggle("selected", sel);
+          b.setAttribute("aria-pressed", sel ? "true" : "false");
+        });
+      });
+    });
+  }
+
+  if (el.stressAfterBtns) {
+    el.stressAfterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stressAfter = Number(btn.dataset.stress);
+        el.stressAfterBtns.forEach((b) => b.classList.toggle("selected", b === btn));
+        el.btnSaveSession.disabled = false;
+      });
+    });
+  }
+
+  if (el.btnSaveSession) el.btnSaveSession.addEventListener("click", saveSession);
 
   if (el.btnHowtoComplete) {
     el.btnHowtoComplete.addEventListener("click", () => {
@@ -1213,15 +1221,17 @@
   }
 
   [el.overlayStopRun, el.overlayStopTop, el.btnStopEarly].forEach((btn) => {
-    btn.addEventListener("click", stopPracticeEarly);
+    if (btn) btn.addEventListener("click", stopPracticeEarly);
   });
 
-  el.btnPause.addEventListener("click", togglePause);
+  if (el.btnPause) el.btnPause.addEventListener("click", togglePause);
 
-  el.brownNoiseToggle.addEventListener("change", () => {
-    initAudio();
-    setBrownNoise(el.brownNoiseToggle.checked);
-  });
+  if (el.brownNoiseToggle) {
+    el.brownNoiseToggle.addEventListener("change", () => {
+      initAudio();
+      setBrownNoise(el.brownNoiseToggle.checked);
+    });
+  }
 
   function switchAboutTab(tabId) {
     el.aboutTabs.forEach((btn) => {
@@ -1306,9 +1316,9 @@
     el.btnCheckUpdate.addEventListener("click", checkForUpdates);
   }
 
-  el.btnAbout.addEventListener("click", openAboutModal);
-  el.modalClose.addEventListener("click", closeAboutModal);
-  el.modalBackdrop.addEventListener("click", closeAboutModal);
+  if (el.btnAbout) el.btnAbout.addEventListener("click", openAboutModal);
+  if (el.modalClose) el.modalClose.addEventListener("click", closeAboutModal);
+  if (el.modalBackdrop) el.modalBackdrop.addEventListener("click", closeAboutModal);
 
   document.querySelectorAll('input[name="rating-mode"]').forEach((input) => {
     input.addEventListener("change", () => {
@@ -1316,9 +1326,11 @@
     });
   });
 
-  el.aboutTabs.forEach((btn) => {
-    btn.addEventListener("click", () => switchAboutTab(btn.dataset.aboutTab));
-  });
+  if (el.aboutTabs) {
+    el.aboutTabs.forEach((btn) => {
+      btn.addEventListener("click", () => switchAboutTab(btn.dataset.aboutTab));
+    });
+  }
 
   updateDatetime();
   setInterval(updateDatetime, 30000);
