@@ -8,7 +8,7 @@
     pause90: "somareset_seen_pause90"
   };
   const SETTINGS_KEY = "soma_settings_main_page";
-  const CURRENT_CACHE_NAME = "somareset-v2.5";
+  const CURRENT_CACHE_NAME = "somareset-v2.6";
   const LEGACY_CACHE_NAMES = [
     "somaenergy-v1.4",
     "somaenergy-v1.5",
@@ -18,7 +18,8 @@
     "somareset-v2.1",
     "somareset-v2.2",
     "somareset-v2.3",
-    "somareset-v2.4"
+    "somareset-v2.4",
+    "somareset-v2.5"
   ];
   const DEFAULT_MAIN_PAGE_SETTINGS = {
     version: 1,
@@ -627,6 +628,10 @@
     document.body.classList.toggle("intro-open", !visible);
   }
 
+  function isOverlayOpen() {
+    return !!(el.overlay && !el.overlay.hidden);
+  }
+
   function isAboutOpen() {
     return !!(el.modalAbout && !el.modalAbout.hidden);
   }
@@ -660,6 +665,7 @@
   }
 
   function showIntro() {
+    if (isOverlayOpen()) return;
     if (isIntroOpen()) {
       switchTab(lastMainTab);
       return;
@@ -678,6 +684,7 @@
   }
 
   function switchTab(tab) {
+    if (isOverlayOpen()) closeOverlayCleanup();
     if (el.modalAbout) el.modalAbout.hidden = true;
     if (el.modalSettings) el.modalSettings.hidden = true;
     showMainViews(tab);
@@ -1267,6 +1274,7 @@
   }
 
   function openAboutModal() {
+    if (isOverlayOpen()) return;
     if (isAboutOpen()) {
       switchTab(lastMainTab);
       return;
@@ -1323,6 +1331,7 @@
   }
 
   function openSettingsModal() {
+    if (isOverlayOpen()) return;
     if (isSettingsOpen()) {
       switchTab(lastMainTab);
       return;

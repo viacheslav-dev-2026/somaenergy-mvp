@@ -403,6 +403,10 @@ body.intro-open {
   line-height: 1.5;
 }
 
+.main-footer p { margin: 0 0 4px; }
+.main-footer p:last-child { margin-bottom: 0; }
+.main-footer .privacy-line { margin-top: 4px; color: var(--muted); }
+
 .view[hidden] {
   display: none !important;
 }
@@ -484,9 +488,10 @@ body.intro-open {
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 400; /* выше header и bottom-nav (300) */
   background: var(--bg);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .overlay[hidden] {
@@ -497,7 +502,7 @@ body.intro-open {
   max-width: 480px;
   margin: 0 auto;
   min-height: 100%;
-  padding: 16px 16px 32px;
+  padding: 56px 16px calc(24px + env(safe-area-inset-bottom, 0px));
   position: relative;
 }
 
@@ -516,7 +521,7 @@ body.intro-open {
 
 .practice-title {
   font-size: 1.35rem;
-  margin: 40px 0 8px;
+  margin: 0 0 8px;
   padding-right: 36px;
 }
 
@@ -750,7 +755,7 @@ label[for="session-note"] {
   font-weight: 300;
   text-align: center;
   font-variant-numeric: tabular-nums;
-  margin: 16px 0;
+  margin: 0 0 16px;
 }
 
 .breath-wrap {
@@ -864,7 +869,7 @@ label[for="session-note"] {
 
 .complete-title {
   font-size: 1.25rem;
-  margin: 32px 0 20px;
+  margin: 0 0 20px;
 }
 
 .visually-hidden {

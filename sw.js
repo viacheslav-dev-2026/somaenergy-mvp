@@ -1,4 +1,4 @@
-const CACHE_NAME = "somareset-v2.5";
+const CACHE_NAME = "somareset-v2.6";
 const LEGACY_CACHE_NAMES = [
   "somaenergy-v1.4",
   "somaenergy-v1.5",
@@ -8,7 +8,8 @@ const LEGACY_CACHE_NAMES = [
   "somareset-v2.1",
   "somareset-v2.2",
   "somareset-v2.3",
-  "somareset-v2.4"
+  "somareset-v2.4",
+  "somareset-v2.5"
 ];
 const ASSETS = [
   "./",
