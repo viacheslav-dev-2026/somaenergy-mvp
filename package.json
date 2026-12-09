@@ -1,0 +1,22 @@
+{
+  "name": "somareset-mvp",
+  "version": "2.7.3",
+  "private": true,
+  "description": "SomaReset — static vanilla HTML/CSS/JS PWA with zero-build Playwright smoke tests",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "serve": "node tests/static-server.mjs",
+    "check": "node --check app.js && node --check sw.js && node --check tests/static-server.mjs && node --check tests/smoke.spec.js",
+    "test": "npm run test:smoke",
+    "test:smoke": "npm run check && playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.65.2"
+  }
+}

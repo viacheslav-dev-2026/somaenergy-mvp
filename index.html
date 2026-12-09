@@ -4,74 +4,99 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0B132B">
+  <meta name="color-scheme" content="dark">
   <meta name="description" content="SomaReset — инструмент самостоятельной соматической регуляции">
   <title>SomaReset</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%230B132B' stroke='%23E8A33D' stroke-width='2.5'/><circle cx='16' cy='16' r='4' fill='%23E8A33D'/></svg>">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-1 7M5 3v5h5"/><path d="M9 12h6"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M3 12s3.4-5 9-5 9 5 9 5-3.4 5-9 5-9-5-9-5Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-draft" viewBox="0 0 24 24"><path d="M5 5h10M5 10h8M5 15h5M14 19l5-5M13 19h6"/></symbol>
+    <symbol id="i-now" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h3M11 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-update" viewBox="0 0 24 24"><path d="M19 8a7.5 7.5 0 0 0-13-1M5 16a7.5 7.5 0 0 0 13 1M6 3v4h4M18 21v-4h-4"/></symbol>
+  </svg>
+
   <div id="app">
     <header class="header">
       <span class="logo">SomaReset</span>
       <div class="header-actions">
-        <button type="button" class="icon-btn" id="btn-about" aria-label="О приложении">ⓘ</button>
+        <button type="button" class="icon-btn" id="btn-about" aria-label="О приложении">
+          <svg class="ui-icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        </button>
       </div>
     </header>
 
     <main id="view-now" class="view">
-      <p class="datetime" id="datetime" aria-live="polite"></p>
-      <h1 class="screen-title">Что сейчас мешает?</h1>
+      <p class="datetime" id="datetime"></p>
+      <h1 class="screen-title" id="now-heading" tabindex="-1">Что сейчас мешает?</h1>
       <div class="cards">
-        <div class="card" role="button" tabindex="0" data-practice="reset30" aria-label="Сброс зажима, 30 секунд">
-          <span class="card-icon" aria-hidden="true">🌀</span>
-          <span class="card-body">
-            <span class="card-title">Сброс зажима</span>
-            <span class="card-sub">После напряжённого созвона или письма. Сжаты плечи, челюсть, сбилось дыхание.</span>
-          </span>
-          <span class="badge">30 сек</span>
+        <article class="card" data-practice="reset30">
+          <button type="button" class="card-main" data-practice="reset30" aria-describedby="card-sub-reset30">
+            <span class="card-icon" aria-hidden="true"><svg class="card-svg"><use href="#i-reset"></use></svg></span>
+            <span class="card-body">
+              <span class="card-title">Сброс зажима</span>
+              <span class="card-sub" id="card-sub-reset30">После напряжённого созвона или письма. Сжаты плечи, челюсть, сбилось дыхание.</span>
+            </span>
+            <span class="badge">30 сек</span>
+          </button>
           <button type="button" class="card-desc-link" data-practice="reset30">Описание практики</button>
-        </div>
-        <div class="card" role="button" tabindex="0" data-practice="pause90" aria-label="Разгрузка фокуса, 90 секунд">
-          <span class="card-icon" aria-hidden="true">🌫</span>
-          <span class="card-body">
-            <span class="card-title">Разгрузка фокуса</span>
-            <span class="card-sub">Спешка и каша в голове. Устали глаза от экрана, трудно переключиться.</span>
-          </span>
-          <span class="badge">90 сек</span>
+        </article>
+        <article class="card" data-practice="pause90">
+          <button type="button" class="card-main" data-practice="pause90" aria-describedby="card-sub-pause90">
+            <span class="card-icon" aria-hidden="true"><svg class="card-svg"><use href="#i-focus"></use></svg></span>
+            <span class="card-body">
+              <span class="card-title">Разгрузка фокуса</span>
+              <span class="card-sub" id="card-sub-pause90">Спешка и каша в голове. Устали глаза от экрана, трудно переключиться.</span>
+            </span>
+            <span class="badge">90 сек</span>
+          </button>
           <button type="button" class="card-desc-link" data-practice="pause90">Описание практики</button>
-        </div>
-        <div class="card" role="button" tabindex="0" data-practice="draft15" aria-label="Сдвинуть с мёртвой точки, 5–15 минут">
-          <span class="card-icon" aria-hidden="true">🧊</span>
-          <span class="card-body">
-            <span class="card-title">Сдвинуть с мёртвой точки</span>
-            <span class="card-sub">Есть сложная задача, но возникает ступор. Выбери короткий слот для черновика.</span>
-          </span>
-          <span class="badge">5–15 мин</span>
+        </article>
+        <article class="card" data-practice="draft15">
+          <button type="button" class="card-main" data-practice="draft15" aria-describedby="card-sub-draft15">
+            <span class="card-icon" aria-hidden="true"><svg class="card-svg"><use href="#i-draft"></use></svg></span>
+            <span class="card-body">
+              <span class="card-title">Сдвинуть с мёртвой точки</span>
+              <span class="card-sub" id="card-sub-draft15">Есть сложная задача, но возникает ступор. Выбери короткий слот для черновика.</span>
+            </span>
+            <span class="badge">5–15 мин</span>
+          </button>
           <button type="button" class="card-desc-link" data-practice="draft15">Описание практики</button>
-        </div>
+        </article>
       </div>
       <footer class="main-footer">
         <p>Перерыв — это техобслуживание мозга, а не лень.</p>
-        <p class="privacy-line">Не заменяет врача. Данные и заметки — только на этом устройстве.</p>
+        <p class="privacy-line">Не заменяет врача. Данные и заметки — только в этом браузере на устройстве.</p>
       </footer>
     </main>
 
     <main id="view-dynamics" class="view" hidden>
+      <h1 class="screen-title" id="dynamics-heading" tabindex="-1">Динамика</h1>
       <div class="summary" id="summary">
         <p id="summary-week"></p>
+        <p id="summary-stopped" class="summary-secondary" hidden></p>
         <p id="summary-avg"></p>
       </div>
+      <p id="dynamics-status" class="visually-hidden" role="status" aria-live="polite"></p>
       <ul class="session-list" id="session-list"></ul>
-      <p class="empty-state" id="empty-state" hidden>
-        Пока нет записей. Начни с одной практики — даже 30 секунд считаются.
-      </p>
+      <div class="empty-state" id="empty-state" hidden>
+        <p>Пока нет записей. Начни с одной практики — даже 30 секунд считаются.</p>
+        <button type="button" class="btn-secondary" id="btn-empty-start">Выбрать практику</button>
+      </div>
     </main>
 
-    <main id="view-settings" class="view" hidden>
-      <h1 class="settings-title" id="settings-heading">Настройки</h1>
+    <main id="view-settings" class="view" hidden aria-labelledby="settings-heading">
+      <h1 class="settings-title" id="settings-heading" tabindex="-1">Настройки</h1>
       <section class="settings-practice" id="settings-rating">
-        <h3>Режим оценки</h3>
+        <h2>Режим оценки</h2>
         <label class="toggle">
           <input type="radio" name="rating-mode" value="before_after">
           <span>До и после</span>
@@ -86,13 +111,21 @@
         </label>
       </section>
       <section class="settings-practice">
-        <h3>О приложении</h3>
-        <p>SomaReset — короткие практики за столом: сбросить зажим, разгрузить взгляд и сдвинуть задачу с места. Все данные хранятся только на твоем устройстве (в localStorage). Никаких аккаунтов, серверов и скрытых трекеров.</p>
+        <h2>О приложении и данные</h2>
+        <p>SomaReset — короткие практики за столом: сбросить зажим, разгрузить взгляд и сдвинуть задачу с места. История хранится только в localStorage этого браузера: без аккаунтов, серверной базы и скрытых трекеров. Очистка данных сайта в браузере удалит историю — при необходимости заранее сделай экспорт.</p>
+        <div class="data-actions">
+          <button type="button" id="btn-export-data" class="btn-secondary">Экспорт JSON</button>
+          <button type="button" id="btn-clear-data" class="btn-secondary btn-danger">Удалить историю</button>
+        </div>
+        <p id="data-status" class="data-status" role="status" aria-live="polite"></p>
       </section>
       <div class="version-update-row">
-        <p class="version">Версия: v2.7.2-mvp.</p>
-        <button type="button" id="btn-check-update" class="btn-secondary btn-check-update">🔄 Проверить обновления</button>
-        <span id="update-status" class="update-status" aria-live="polite"></span>
+        <p class="version">Версия: <span id="app-version">v2.7.3-mvp</span>.</p>
+        <button type="button" id="btn-check-update" class="btn-secondary btn-check-update">
+          <svg class="ui-icon ui-icon-small" aria-hidden="true"><use href="#i-update"></use></svg>
+          <span>Проверить обновления</span>
+        </button>
+        <span id="update-status" class="update-status" role="status" aria-live="polite"></span>
       </div>
       <div class="settings-feedback">
         <p>Обратная связь:</p>
@@ -105,32 +138,68 @@
   </div>
 
   <nav class="bottom-nav" aria-label="Основная навигация">
-    <button type="button" class="nav-item nav-active" data-tab="now">Сейчас</button>
-    <button type="button" class="nav-item" data-tab="dynamics">Динамика</button>
-    <button type="button" class="nav-item" data-tab="settings">⚙️ Настройки</button>
+    <button type="button" class="nav-item nav-active" data-tab="now" aria-current="page">
+      <svg class="nav-icon" aria-hidden="true"><use href="#i-now"></use></svg><span>Сейчас</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="dynamics">
+      <svg class="nav-icon" aria-hidden="true"><use href="#i-chart"></use></svg><span>Динамика</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="settings">
+      <svg class="nav-icon" aria-hidden="true"><use href="#i-settings"></use></svg><span>Настройки</span>
+    </button>
   </nav>
 
-  <div id="overlay" class="overlay" hidden>
+  <div id="overlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pre-title">
     <div class="overlay-inner">
-      <button type="button" class="overlay-close" id="overlay-stop-top" aria-label="Стоп">✕</button>
+      <button type="button" class="overlay-close" id="overlay-stop-top" aria-label="Закрыть">✕</button>
 
       <section id="phase-pre" class="phase">
-        <h2 class="practice-title" id="pre-title"></h2>
+        <h2 class="practice-title" id="pre-title" tabindex="-1"></h2>
         <p class="practice-sub" id="pre-sub"></p>
-        <p class="prep-instruction" id="prep-instruction" hidden>Ознакомься с шагами сейчас. Во время практики можешь ориентироваться на звуковые сигналы — экран можно не смотреть.</p>
+        <p class="prep-instruction" id="prep-instruction" hidden></p>
+
+        <div id="draft-task-block" class="draft-task-block" hidden>
+          <label for="micro-task">Первый шаг (что набросаю сейчас):</label>
+          <input type="text" id="micro-task" maxlength="200" placeholder="например: 3 тезиса для письма руководителю" autocomplete="off" aria-describedby="micro-task-hint duration-hint">
+          <p class="field-hint" id="micro-task-hint">Минимум 3 символа: назови действие, а не весь проект.</p>
+          <p class="stress-label">Длительность:</p>
+          <div class="duration-row" id="duration-row" role="group" aria-label="Длительность черновика">
+            <button type="button" class="duration-btn" data-sec="300" aria-pressed="true">5 мин</button>
+            <button type="button" class="duration-btn" data-sec="600" aria-pressed="false">10 мин</button>
+            <button type="button" class="duration-btn" data-sec="900" aria-pressed="false">15 мин</button>
+          </div>
+          <p class="duration-hint" id="duration-hint">Начни с 5 минут — остановиться можно в любой момент.</p>
+        </div>
+
+        <p class="stress-label" id="stress-before-label" hidden>Напряжение сейчас (необязательно):</p>
+        <div class="stress-row" id="stress-before-row" role="group" aria-labelledby="stress-before-label" aria-describedby="stress-before-anchors" hidden>
+          <button type="button" class="stress-btn" data-stress="1" aria-label="1 из 5" aria-pressed="false">1</button>
+          <button type="button" class="stress-btn" data-stress="2" aria-label="2 из 5" aria-pressed="false">2</button>
+          <button type="button" class="stress-btn" data-stress="3" aria-label="3 из 5" aria-pressed="false">3</button>
+          <button type="button" class="stress-btn" data-stress="4" aria-label="4 из 5" aria-pressed="false">4</button>
+          <button type="button" class="stress-btn" data-stress="5" aria-label="5 из 5" aria-pressed="false">5</button>
+        </div>
+        <div class="stress-anchors" id="stress-before-anchors" hidden><span>1 — спокойно</span><span>5 — сильное напряжение</span></div>
+
+        <p class="pre-safety" id="pre-safety" hidden></p>
+        <div class="prep-actions" id="prep-actions">
+          <button type="button" class="btn-secondary" id="btn-prep-back">Назад</button>
+          <button type="button" class="btn-primary" id="start-without-rating">Начать практику</button>
+        </div>
+
         <div id="prep-about-block" hidden>
           <h3 class="prep-heading">О практике</h3>
           <p class="prep-about" id="prep-about"></p>
         </div>
         <div class="prep-timeline-wrap" id="prep-timeline-wrap" hidden>
           <h3 class="prep-heading">Последовательность действий</h3>
-          <div class="table-scroll">
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Последовательность действий: прокручиваемая таблица">
             <table class="prep-timeline">
               <thead>
                 <tr>
-                  <th>Время</th>
-                  <th>Что делать</th>
-                  <th>Сигнал приложения</th>
+                  <th scope="col">Время</th>
+                  <th scope="col">Что делать</th>
+                  <th scope="col">Сигнал приложения</th>
                 </tr>
               </thead>
               <tbody id="prep-timeline-body"></tbody>
@@ -138,44 +207,20 @@
           </div>
         </div>
 
-        <div id="draft-task-block" class="draft-task-block" hidden>
-          <label for="micro-task">Первый шаг (что набросаю сейчас):</label>
-          <input type="text" id="micro-task" maxlength="200" placeholder="например: 3 тезиса для письма руководителю" autocomplete="off">
-          <p class="stress-label">Длительность:</p>
-          <div class="duration-row" id="duration-row" role="group" aria-label="Длительность черновика">
-            <button type="button" class="duration-btn" data-sec="300" aria-pressed="true">5 мин</button>
-            <button type="button" class="duration-btn" data-sec="600" aria-pressed="false">10 мин</button>
-            <button type="button" class="duration-btn" data-sec="900" aria-pressed="false">15 мин</button>
-          </div>
-          <p class="duration-hint">Начни с 5 минут — остановиться можно в любой момент.</p>
-        </div>
-
         <details class="practice-howto" id="practice-howto">
           <summary>Как выполнять и что значат звуковые сигналы</summary>
           <div class="practice-howto-body" id="practice-howto-body"></div>
         </details>
-
-        <p class="stress-label" id="stress-before-label" hidden>Напряжение сейчас:</p>
-        <div class="stress-row" id="stress-before-row" hidden>
-          <button type="button" class="stress-btn" data-stress="1">1</button>
-          <button type="button" class="stress-btn" data-stress="2">2</button>
-          <button type="button" class="stress-btn" data-stress="3">3</button>
-          <button type="button" class="stress-btn" data-stress="4">4</button>
-          <button type="button" class="stress-btn" data-stress="5">5</button>
-        </div>
-        <div class="prep-actions" id="prep-actions">
-          <button type="button" class="btn-secondary" id="btn-prep-back">Назад</button>
-          <button type="button" class="btn-secondary" id="start-without-rating">Начать практику</button>
-        </div>
       </section>
 
       <section id="phase-run" class="phase" hidden>
-        <h2 class="practice-title visually-hidden" id="run-title"></h2>
-        <div class="timer-display" id="timer-display">0:30</div>
-        <div class="breath-wrap">
-          <div class="breath-circle" id="breath-circle"></div>
+        <h2 class="practice-title visually-hidden" id="run-title" tabindex="-1"></h2>
+        <div class="timer-display" id="timer-display" role="timer" aria-label="Оставшееся время">0:30</div>
+        <div class="breath-wrap" id="breath-wrap">
+          <div class="breath-circle" id="breath-circle" aria-hidden="true"></div>
         </div>
-        <p class="hint" id="practice-hint"></p>
+        <p class="hint" id="practice-hint" aria-live="polite" aria-atomic="true"></p>
+        <p class="visually-hidden" id="run-status" role="status" aria-live="polite"></p>
         <p class="draft-midline" id="draft-midline" hidden>Черновик — это нормально. Продолжай без оценки.</p>
 
         <div id="draft-controls" class="draft-controls" hidden>
@@ -184,7 +229,7 @@
             <span>Фоновый шум (Brown Noise)</span>
           </label>
           <div class="run-actions">
-            <button type="button" class="btn-secondary" id="btn-pause">Пауза</button>
+            <button type="button" class="btn-secondary" id="btn-pause" aria-pressed="false">Пауза</button>
             <button type="button" class="btn-secondary" id="btn-stop-early">Стоп</button>
           </div>
         </div>
@@ -193,38 +238,41 @@
       </section>
 
       <section id="phase-complete" class="phase" hidden>
-        <h2 class="complete-title" id="complete-title">Готово. Как сейчас?</h2>
+        <h2 class="complete-title" id="complete-title" tabindex="-1">Готово. Как сейчас?</h2>
+        <p class="complete-meta" id="complete-meta"></p>
         <p class="stress-label" id="stress-after-label">Напряжение сейчас (необязательно):</p>
-        <div class="stress-row" id="stress-after-row">
-          <button type="button" class="stress-btn after" data-stress="1">1</button>
-          <button type="button" class="stress-btn after" data-stress="2">2</button>
-          <button type="button" class="stress-btn after" data-stress="3">3</button>
-          <button type="button" class="stress-btn after" data-stress="4">4</button>
-          <button type="button" class="stress-btn after" data-stress="5">5</button>
+        <div class="stress-row" id="stress-after-row" role="group" aria-labelledby="stress-after-label" aria-describedby="stress-after-anchors">
+          <button type="button" class="stress-btn after" data-stress="1" aria-label="1 из 5" aria-pressed="false">1</button>
+          <button type="button" class="stress-btn after" data-stress="2" aria-label="2 из 5" aria-pressed="false">2</button>
+          <button type="button" class="stress-btn after" data-stress="3" aria-label="3 из 5" aria-pressed="false">3</button>
+          <button type="button" class="stress-btn after" data-stress="4" aria-label="4 из 5" aria-pressed="false">4</button>
+          <button type="button" class="stress-btn after" data-stress="5" aria-label="5 из 5" aria-pressed="false">5</button>
         </div>
+        <div class="stress-anchors" id="stress-after-anchors"><span>1 — спокойно</span><span>5 — сильное напряжение</span></div>
         <label for="session-note">Что заметил?</label>
-        <input type="text" id="session-note" maxlength="200" placeholder="например: отпустило плечи и кисти рук" autocomplete="off">
-        <button type="button" class="btn-primary" id="btn-save-session" disabled>Сохранить</button>
-        <button type="button" class="howto-link" id="btn-howto-complete">Как выполнять</button>
+        <input type="text" id="session-note" maxlength="200" placeholder="например: отпустило плечи" autocomplete="off" aria-describedby="save-status">
+        <p class="save-status" id="save-status" role="alert" hidden></p>
+        <button type="button" class="btn-primary" id="btn-save-session">Сохранить</button>
+        <button type="button" class="howto-link" id="btn-howto-complete" aria-expanded="false" aria-controls="complete-howto-body">Как выполнять</button>
         <div class="practice-howto-body complete-howto" id="complete-howto-body" hidden></div>
       </section>
     </div>
   </div>
 
-  <div id="modal-about" class="modal" hidden role="dialog" aria-labelledby="about-heading">
+  <div id="modal-about" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="about-heading">
     <div class="modal-backdrop" id="modal-backdrop"></div>
     <div class="modal-panel">
-      <h2 id="about-heading" class="visually-hidden">О приложении</h2>
+      <h2 id="about-heading" class="visually-hidden" tabindex="-1">О приложении</h2>
       <div class="modal-head">
         <div class="modal-tabs" role="tablist" aria-label="Разделы о приложении">
-          <button type="button" class="modal-tab modal-tab-active" role="tab" aria-selected="true" data-about-tab="method" id="tab-method">О методе</button>
-          <button type="button" class="modal-tab" role="tab" aria-selected="false" data-about-tab="map" id="tab-map">Соматическая карта</button>
-          <button type="button" class="modal-tab" role="tab" aria-selected="false" data-about-tab="research" id="tab-research">Исследования</button>
+          <button type="button" class="modal-tab modal-tab-active" role="tab" aria-selected="true" aria-controls="panel-method" tabindex="0" data-about-tab="method" id="tab-method">О методе</button>
+          <button type="button" class="modal-tab" role="tab" aria-selected="false" aria-controls="panel-map" tabindex="-1" data-about-tab="map" id="tab-map">Соматическая карта</button>
+          <button type="button" class="modal-tab" role="tab" aria-selected="false" aria-controls="panel-research" tabindex="-1" data-about-tab="research" id="tab-research">Исследования</button>
         </div>
         <button type="button" class="modal-close-x" id="modal-close" aria-label="Закрыть">✕</button>
       </div>
 
-      <div class="modal-body">
+      <div class="modal-body" id="about-modal-body" tabindex="0" role="region" aria-label="Содержание справки">
         <div class="about-panel about-panel-active" id="panel-method" role="tabpanel" aria-labelledby="tab-method">
           <h3>Суть метода</h3>
           <p>Инструмент самостоятельной соматической регуляции и коротких восстановительных микро-ретритов в течение рабочего дня. Работает через синхронизацию трех уровней: снятие мышечных зажимов (тело), выравнивание ритма дыхания (энергия) и переключение внимания из информационного шума в ясное присутствие (ум).</p>
@@ -241,14 +289,14 @@
           Дедлайны и конфликты мозг может воспринимать как угрозу и включать реакции «Бей», «Беги», «Замри». Тело при этом неподвижно на стуле: мышцы готовятся к движению, но движения нет — остаётся фоновое напряжение. Это упрощённая рабочая модель, а не диагноз.<br>
           Ниже — зоны, где напряжение копится чаще, и короткие действия (10–30 секунд), чтобы сбросить его прямо за столом. Колонка «Когда возникает» — типичные наблюдения, а не жёсткая связь «эмоция → орган».</p>
 
-          <div class="table-scroll">
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Соматическая карта: прокручиваемая таблица">
             <table class="soma-table">
               <thead>
                 <tr>
-                  <th>Зона тела</th>
-                  <th>Когда возникает</th>
-                  <th>Что происходит в мышцах</th>
-                  <th>Действие на стуле (10–30 сек)</th>
+                  <th scope="col">Зона тела</th>
+                  <th scope="col">Когда возникает</th>
+                  <th scope="col">Что происходит в мышцах</th>
+                  <th scope="col">Действие на стуле (10–30 сек)</th>
                 </tr>
               </thead>
               <tbody>
@@ -341,7 +389,7 @@
           <div class="safety-block safety-red">
             <h3>Красные флаги — сначала врач, не практика</h3>
             <ul>
-              <li>Боль или сдавливание в груди, особенно если отдаёт в руку, шею или челюсть, с одышкой или холодным потом — вызывай скорую (103 / 112).</li>
+              <li>Боль или сдавливание в груди, особенно если отдаёт в руку, шею или челюсть, с одышкой или холодным потом — вызывай скорую (103 / 112 в РФ или местный номер экстренной помощи).</li>
               <li>Внезапная сильная головная боль, нарушение зрения или речи, перекос лица, слабость в руке или ноге — скорая.</li>
               <li>Онемение или слабость в кисти / руке, боль, стреляющая из шеи в руку; боль в пояснице с отдачей в ногу и онемением — к врачу (неврологу), не к растяжке.</li>
               <li>Головокружение или потемнение в глазах во время дыхательного упражнения — остановись, дыши как обычно. Если повторяется — к врачу.</li>
@@ -367,7 +415,7 @@
           <ol class="research-list">
             <li>
               <h3>Сброс зажима (практика 30 сек)</h3>
-              <p><strong>Исследование:</strong> В рандомизированном исследовании Стэнфордского университета (Balban et al., <em>Cell Reports Medicine</em>, 2023) сравнивали разные дыхательные техники и медитацию осознанности (5 минут в день в течение месяца). Практика «циклического вздоха» (двойной вдох с удлиненным выдохом) показала статистически более выраженное улучшение настроения и снижение частоты дыхания по сравнению с медитацией.</p>
+              <p><strong>Исследование:</strong> В рандомизированном исследовании Стэнфордского университета (Balban et al., <em>Cell Reports Medicine</em>, 2023; <a href="https://doi.org/10.1016/j.xcrm.2022.100895" target="_blank" rel="noopener noreferrer">DOI</a>) сравнивали разные дыхательные техники и медитацию осознанности (5 минут в день в течение месяца). Практика «циклического вздоха» (двойной вдох с удлиненным выдохом) показала статистически более выраженное улучшение настроения и снижение частоты дыхания по сравнению с медитацией.</p>
               <p><strong>Модель:</strong> Удлиненный выдох активирует парасимпатический отдел нервной системы (замедляя пульс), а короткий дополнительный вдох помогает полнее расправить легкие.</p>
               <p><strong>В SomaReset:</strong> Механика адаптирована до 2 циклов (30 секунд). Это не заменяет месячный 5-минутный протокол из исследования, а работает как быстрый физиологический «тормоз» сразу после напряженного звонка или письма.</p>
             </li>
@@ -379,13 +427,13 @@
             </li>
             <li>
               <h3>Разгрузка фокуса (практика 90 сек)</h3>
-              <p><strong>Исследование:</strong> Метаанализ рабочих микроперерывов (Albulescu et al., <em>PLOS ONE</em>, 2022) показал, что короткие паузы достоверно снижают накопленную усталость и поддерживают бодрость. Эффект на продуктивность менее однозначен и зависит от длительности паузы и типа задачи. Для снижения зрительного утомления от работы вблизи на практике часто рекомендуют перевод взгляда вдаль (например, правило 20-20-20), хотя доказательная база по его эффективности остается смешанной.</p>
+              <p><strong>Исследование:</strong> Метаанализ рабочих микроперерывов (Albulescu et al., <em>PLOS ONE</em>, 2022; <a href="https://doi.org/10.1371/journal.pone.0272460" target="_blank" rel="noopener noreferrer">DOI</a>) показал, что короткие паузы достоверно снижают накопленную усталость и поддерживают бодрость. Эффект на продуктивность менее однозначен и зависит от длительности паузы и типа задачи. Для снижения зрительного утомления от работы вблизи на практике часто рекомендуют перевод взгляда вдаль (например, правило 20-20-20), хотя доказательная база по его эффективности остается смешанной (<a href="https://pubmed.ncbi.nlm.nih.gov/36473088/" target="_blank" rel="noopener noreferrer">Johnson &amp; Rosenfield, 2023</a>).</p>
               <p><strong>Модель:</strong> Непрерывный фокус на мониторе поддерживает режим высокой когнитивной нагрузки. Смена фокусного расстояния и короткая пауза помогают выйти из зацикленных мыслей.</p>
               <p><strong>В SomaReset:</strong> 90-секундный таймер используется как гигиенический перерыв между созвонами и задачами для переключения контекста.</p>
             </li>
             <li>
               <h3>Сдвинуть с мёртвой точки (практика 5–15 мин)</h3>
-              <p><strong>Исследование:</strong> Работы по планам намерений (<em>implementation intentions</em>, Gollwitzer, 1999) показывают, что конкретные планы «если–тогда» повышают вероятность начать и довести дело до конца. Подход поведенческой активации использует тот же принцип: минимальное конкретное действие вместо ожидания «настроя». Это рабочая основа для практики «маленького шага»; эффект против прокрастинации зависит от человека и задачи.</p>
+              <p><strong>Исследование:</strong> Работы по планам намерений (<em>implementation intentions</em>, Gollwitzer, 1999; <a href="https://doi.org/10.1037/0003-066X.54.7.493" target="_blank" rel="noopener noreferrer">DOI</a>) показывают, что конкретные планы «если–тогда» повышают вероятность начать и довести дело до конца. Подход поведенческой активации использует тот же принцип: минимальное конкретное действие вместо ожидания «настроя». Это рабочая основа для практики «маленького шага»; эффект против прокрастинации зависит от человека и задачи.</p>
               <p><strong>Модель:</strong> Ступор перед сложной задачей — это обычно не лень, а избегание дискомфорта от неопределенности или перфекционизма.</p>
               <p><strong>В SomaReset:</strong> Выбор короткого интервала (5, 10 или 15 минут) — не магическая научная константа, а способ подобрать комфортный порог входа. Старт с 5 минут снимает страх перед объемом задачи и легализует «грязный черновик».</p>
             </li>
@@ -394,6 +442,8 @@
       </div>
     </div>
   </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 
   <script src="./app.js"></script>
 </body>
